@@ -50,10 +50,9 @@
             /* BACKGROUND IMAGE + DARK BLUE OVERLAY */
             background-color: var(--bg-dark);
             background-image: 
-                /* Overlay azul escuro gradiente */
-                linear-gradient(to bottom, rgba(5, 8, 22, 0.85) 0%, rgba(5, 8, 22, 0.95) 100%),
-                /* Replace 'image_d2badf.png' with your actual image path or keep this placeholder logic if needed */
-                url('https://images.unsplash.com/photo-1605810230434-7631ac76ec81?q=80&w=1000&auto=format&fit=crop'); /* Placeholder image for visual effect until actual image is linked */
+                /* Overlay azul escuro gradiente leve */
+                linear-gradient(to bottom, rgba(5, 8, 22, 0.75) 0%, rgba(5, 8, 22, 0.95) 100%),
+                url('https://res.cloudinary.com/dm9mnc97u/image/upload/v1780622089/Design_sem_nome_4_q0gkm6.webp');
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
@@ -239,19 +238,42 @@
         .btn-green:active { background-color: #27ae60; }
 
 
-        /* --- PROMO RESULT SCREEN (Matches reference image_d2ba7f.png) --- */
+        /* --- PROMO RESULT OVERLAY (Fixed Center Popup) --- */
+        #result-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            display: none; /* Flex via JS */
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        
+        #result-overlay.active {
+            opacity: 1;
+        }
+
         #result-section {
-            display: none; /* Hidden initially */
+            display: flex;
             flex-direction: column;
             align-items: center;
-            width: 100%;
-            max-width: 400px;
-            animation: slideUp 0.8s ease-out;
-            padding: 20px 15px 120px; /* Space for sticky footer */
+            width: 92%;
+            max-width: 420px;
+            padding: 35px 20px 30px;
             text-align: center;
-            background: rgba(0, 0, 0, 0.6); /* Darken bg behind result */
+            background: linear-gradient(145deg, rgba(15, 20, 35, 0.95), rgba(5, 8, 22, 0.95));
+            border: 1px solid rgba(46, 204, 113, 0.4);
+            box-shadow: 0 10px 40px rgba(46, 204, 113, 0.3);
             border-radius: 20px;
-            backdrop-filter: blur(5px);
+            transform: scale(0.8) translateY(30px);
+            transition: transform 0.5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+        
+        #result-overlay.active #result-section {
+            transform: scale(1) translateY(0);
         }
 
         .res-parabens {
@@ -292,85 +314,98 @@
             margin-bottom: 20px;
         }
 
-        /* Animated Gift Box CSS */
+        /* Animated Gift Box CSS Refactored */
         .gift-wrapper {
             position: relative;
-            width: 200px;
-            height: 180px;
-            margin: 10px auto 30px;
-            animation: float 3s ease-in-out infinite;
+            width: 180px;
+            height: 160px;
+            margin: 20px auto 30px;
+            perspective: 1000px;
         }
         
-        /* Using base64 or external for a complex gift box is better, but building a CSS one */
         .gift-base {
             position: absolute;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 140px;
-            height: 80px;
-            background: #e0e0e0;
+            bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 110px; height: 70px;
+            background: linear-gradient(to right, #ecf0f1, #bdc3c7);
             border-radius: 4px;
-            overflow: hidden;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            z-index: 3;
+            box-shadow: inset -10px 0 20px rgba(0,0,0,0.1), 0 10px 20px rgba(0,0,0,0.5);
         }
-        .gift-base::before { /* Ribbon V */
+        .gift-base::before { 
             content: ''; position: absolute; left: 50%; transform: translateX(-50%);
-            width: 24px; height: 100%; background: #e74c3c;
+            width: 20px; height: 100%; background: #e74c3c;
         }
         
         .gift-lid {
             position: absolute;
-            bottom: 100px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 150px;
-            height: 25px;
-            background: #f5f5f5;
+            bottom: 65px; left: 50%; transform: translateX(-50%);
+            width: 120px; height: 25px;
+            background: #ffffff;
             border-radius: 4px;
             z-index: 5;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-            animation: lidPop 2s infinite alternate ease-in-out;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transform-origin: center right;
+            transition: transform 1s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.8s ease 0.2s;
         }
         .gift-lid::before {
             content: ''; position: absolute; left: 50%; transform: translateX(-50%);
-            width: 24px; height: 100%; background: #e74c3c;
+            width: 20px; height: 100%; background: #e74c3c;
         }
 
         .gift-bow {
             position: absolute;
-            bottom: 125px;
-            left: 50%;
-            transform: translateX(-50%);
+            bottom: 25px; left: 50%; transform: translateX(-50%);
             width: 60px; height: 40px;
-            z-index: 6;
-            animation: lidPop 2s infinite alternate ease-in-out;
         }
         .gift-bow::before, .gift-bow::after {
-            content: ''; position: absolute; width: 35px; height: 25px;
+            content: ''; position: absolute; width: 30px; height: 25px;
             border: 6px solid #e74c3c; border-radius: 50px 50px 0 50px; top: 10px;
         }
-        .gift-bow::before { left: -15px; transform: rotate(-30deg); }
-        .gift-bow::after { right: -15px; transform: rotate(30deg) scaleX(-1); border-radius: 50px 50px 50px 0; }
+        .gift-bow::before { left: -10px; transform: rotate(-30deg); }
+        .gift-bow::after { right: -10px; transform: rotate(30deg) scaleX(-1); border-radius: 50px 50px 50px 0; }
 
         .gift-burst-text {
             position: absolute;
-            top: 40%;
-            left: 50%;
-            transform: translate(-50%, -50%);
+            bottom: 20px; left: 50%;
+            transform: translateX(-50%) scale(0.1);
             color: var(--promo-green);
             font-weight: 900;
-            font-size: 1.4rem;
+            font-size: 1.6rem;
             text-align: center;
-            width: 100%;
-            text-shadow: 0 2px 5px rgba(0,0,0,0.8);
-            z-index: 3;
+            width: 200px;
+            text-shadow: 0 3px 5px rgba(0,0,0,0.9), 0 0 15px rgba(46, 204, 113, 0.6);
+            z-index: 1; /* Escondido atrás da base inicialmente */
+            opacity: 0;
             line-height: 1.1;
+            transition: all 1s cubic-bezier(0.17, 0.89, 0.32, 1.28);
         }
 
-        @keyframes lidPop {
-            0%, 70% { transform: translateX(-50%) translateY(0); }
-            100% { transform: translateX(-50%) translateY(-15px) rotate(3deg); }
+        /* Animação disparada via JS (classe .open) */
+        .gift-wrapper.open .gift-lid {
+            transform: translateX(80%) translateY(-100px) rotate(60deg);
+            opacity: 0;
+        }
+        .gift-wrapper.open .gift-burst-text {
+            transform: translateX(-50%) translateY(-65px) scale(1);
+            opacity: 1;
+            z-index: 4; /* Passa pra frente depois que abre */
+        }
+
+        /* Confetes de dentro da caixa */
+        .box-particle {
+            position: absolute;
+            bottom: 30px; left: 50%;
+            width: 8px; height: 8px;
+            z-index: 2;
+            opacity: 0;
+        }
+        .gift-wrapper.open .box-particle {
+            animation: shootParticle 0.8s ease-out forwards;
+        }
+        @keyframes shootParticle {
+            0% { transform: translate(0, 0) scale(0); opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) scale(1.5) rotate(180deg); opacity: 0; }
         }
 
         /* Timer Area */
@@ -398,22 +433,6 @@
             line-height: 1.4;
             padding: 0 20px;
             text-transform: uppercase;
-        }
-
-        /* Sticky CTA Post Win */
-        .sticky-footer {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            padding: 15px 20px calc(15px + env(safe-area-inset-bottom));
-            background: rgba(5, 8, 22, 0.95);
-            backdrop-filter: blur(10px);
-            border-top: 1px solid rgba(46, 204, 113, 0.3);
-            z-index: 1000;
-            display: none; /* hidden initially */
-            justify-content: center;
-            animation: slideUp 0.5s ease-out;
         }
 
         /* Modal (Lose 1st spin) */
@@ -522,20 +541,28 @@
         <button class="btn btn-primary" id="spin-btn" style="margin-bottom: 20px;">
             GIRAR AGORA
         </button>
+    </div>
 
-        <!-- RESULT SECTION (Hidden initially, matches reference) -->
+    <!-- RESULT OVERLAY (Fixed Centered) -->
+    <div id="result-overlay">
         <section id="result-section">
             <div class="res-parabens">PARABÉNS</div>
             <div class="res-voce-ganhou">VOCÊ GANHOU 50</div>
             <div class="res-premio">GIROS GRÁTIS</div>
             <div class="res-condicao">NO PRIMEIRO DEPÓSITO DE R$20</div>
             
-            <!-- Custom CSS Gift Element -->
-            <div class="gift-wrapper">
-                <div class="gift-bow"></div>
-                <div class="gift-lid"></div>
+            <!-- Custom CSS Gift Element Animated -->
+            <div class="gift-wrapper" id="animated-gift">
                 <div class="gift-burst-text">50 GIROS<br>GRÁTIS</div>
                 <div class="gift-base"></div>
+                <div class="gift-lid"><div class="gift-bow"></div></div>
+                
+                <!-- Explosion Particles -->
+                <div class="box-particle" style="background: #f1c40f; --dx: -60px; --dy: -80px;"></div>
+                <div class="box-particle" style="background: #e74c3c; --dx: 50px; --dy: -100px;"></div>
+                <div class="box-particle" style="background: #3498db; --dx: 0px; --dy: -120px;"></div>
+                <div class="box-particle" style="background: #2ecc71; --dx: -30px; --dy: -100px;"></div>
+                <div class="box-particle" style="background: #9b59b6; --dx: 60px; --dy: -60px;"></div>
             </div>
 
             <div class="res-expira">OFERTA IMPERDÍVEL! EXPIRA EM</div>
@@ -545,15 +572,11 @@
                 DEPOSITE APENAS R$20 E<br>
                 DESBLOQUEIE 50 GIROS GRÁTIS!!
             </div>
+            
+            <button class="btn btn-green" style="margin-top: 25px; animation: pulse-btn 2s infinite;" onclick="window.location.href='https://flowbet.com/register'">
+                CADASTRE-SE E RESGATE AGORA!
+            </button>
         </section>
-
-    </div>
-
-    <!-- Sticky Footer CTA (Visible only on win) -->
-    <div class="sticky-footer" id="sticky-footer">
-        <button class="btn btn-green" style="animation: pulse-btn 2s infinite;" onclick="window.location.href='https://flowbet.com/register'">
-            CADASTRE-SE E RESGATE AGORA!
-        </button>
     </div>
 
     <!-- Modal: Try Again (1st Spin) -->
@@ -691,18 +714,19 @@
             fireConfetti();
             document.body.classList.add('result-mode');
             
-            // Hide initial elements
-            document.getElementById('hero-section').style.display = 'none';
-            document.getElementById('wheel-section').style.display = 'none';
-            spinBtn.style.display = 'none';
-            document.getElementById('main-logo').style.width = "140px"; // Make logo smaller
-
-            // Show result elements
-            const resSec = document.getElementById('result-section');
-            const stickyFooter = document.getElementById('sticky-footer');
+            // Get overlay
+            const resOverlay = document.getElementById('result-overlay');
+            resOverlay.style.display = 'flex';
             
-            resSec.style.display = 'flex';
-            stickyFooter.style.display = 'flex';
+            // Trigger animation
+            setTimeout(() => {
+                resOverlay.classList.add('active');
+                
+                // Open box after modal is visible
+                setTimeout(() => {
+                    document.getElementById('animated-gift').classList.add('open');
+                }, 600);
+            }, 10);
 
             startTimer(4, 54); // 04:54
         }
