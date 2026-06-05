@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>FlowBet - Roleta da Sorte</title>
+    
+    <!-- Google Fonts: Poppins (Main) & Montserrat (Numbers/Accents) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;0,900;1,400&family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* FlowBet Core Colors based on Logo */
+            --primary: #1D6FFF; /* Blue */
+            --secondary: #00F0FF; /* Cyan */
+            --accent: #35FF87; /* Green */
+            --bg-dark: #050816;
+            --text-light: #FFFFFF;
+            
+            /* Success / Promo Colors (from reference image) */
+            --promo-green: #2ecc71;
+            --promo-green-glow: rgba(46, 204, 113, 0.4);
+            
+            /* Glassmorphism */
+            --glass-bg: rgba(10, 15, 30, 0.6);
+            --glass-border: rgba(29, 111, 255, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            /* Updated Fonts */
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-light);
+            min-height: 100vh;
+            min-height: calc(var(--vh, 1vh) * 100); /* Mobile vh fix */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            
+            /* BACKGROUND IMAGE + DARK BLUE OVERLAY */
+            background-color: var(--bg-dark);
+            background-image: 
+                /* Overlay azul escuro gradiente */
+                linear-gradient(to bottom, rgba(5, 8, 22, 0.85) 0%, rgba(5, 8, 22, 0.95) 100%),
+                /* Replace 'image_d2badf.png' with your actual image path or keep this placeholder logic if needed */
+                url('https://images.unsplash.com/photo-1605810230434-7631ac76ec81?q=80&w=1000&auto=format&fit=crop'); /* Placeholder image for visual effect until actual image is linked */
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+
+            /* Safe Areas */
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        /* Set VH variable on load and resize */
+        <script>
+            function setVh() {
+                let vh = window.innerHeight * 0.01;
+                document.documentElement.style.setProperty('--vh', `${vh}px`);
+            }
+            window.addEventListener('resize', setVh);
+            setVh();
+        </script>
+
+        /* Animations */
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        @keyframes pulse-btn {
+            0% { transform: scale(1); box-shadow: 0 0 15px var(--promo-green-glow); }
+            50% { transform: scale(1.05); box-shadow: 0 0 25px var(--promo-green-glow); }
+            100% { transform: scale(1); box-shadow: 0 0 15px var(--promo-green-glow); }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Container */
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        /* Top Logo */
+        .header-logo {
+            width: 180px;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 15px rgba(0, 240, 255, 0.4));
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Hero Text */
+        .hero-text {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .hero-text h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0px 4px 20px rgba(29, 111, 255, 0.3);
+        }
+
+        .hero-text p {
+            font-size: 1.1rem;
+            color: #ddd;
+            font-weight: 600;
+        }
+
+        /* Wheel Configuration */
+        .wheel-container {
+            position: relative;
+            width: 80vw;
+            height: 80vw;
+            max-width: 340px;
+            max-height: 340px;
+            margin: 0 auto 40px;
+            filter: drop-shadow(0 0 30px rgba(29, 111, 255, 0.5));
+            animation: slideUp 1s ease-out 0.2s backwards;
+        }
+
+        .wheel-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(0deg);
+            transition: transform 5s cubic-bezier(0.2, 0.8, 0.2, 1);
+            border-radius: 50%;
+            background: #111;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 50px;
+            background: linear-gradient(to bottom, #ff3366, #ff0033);
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            z-index: 20;
+            filter: drop-shadow(0 5px 5px rgba(0,0,0,0.5));
+        }
+
+        .wheel-center-dot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--bg-dark), #1a2235);
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            z-index: 10;
+            box-shadow: 0 0 15px rgba(29, 111, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .wheel-center-dot::after {
+            content: 'F';
+            color: var(--secondary);
+            font-weight: 900;
+            font-size: 24px;
+            font-family: 'Montserrat', sans-serif;
+            font-style: italic;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 320px;
+            padding: 18px 24px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+            text-transform: uppercase;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+            text-decoration: none;
+            letter-spacing: 1px;
+            margin: 0 auto;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            box-shadow: 0 5px 20px rgba(29, 111, 255, 0.5);
+            animation: pulse-btn 2s infinite;
+        }
+
+        .btn-green {
+            background-color: var(--promo-green);
+            box-shadow: 0 5px 20px var(--promo-green-glow);
+            border-radius: 12px; /* More rectangular like the reference */
+        }
+        .btn-green:active { background-color: #27ae60; }
+
+
+        /* --- PROMO RESULT SCREEN (Matches reference image_d2ba7f.png) --- */
+        #result-section {
+            display: none; /* Hidden initially */
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 400px;
+            animation: slideUp 0.8s ease-out;
+            padding: 20px 15px 120px; /* Space for sticky footer */
+            text-align: center;
+            background: rgba(0, 0, 0, 0.6); /* Darken bg behind result */
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .res-parabens {
+            color: var(--promo-green);
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .res-voce-ganhou {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .res-premio {
+            background: var(--promo-green);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 8px;
+            font-size: 2rem;
+            font-weight: 900;
+            display: inline-block;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .res-condicao {
+            color: var(--promo-green);
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        /* Animated Gift Box CSS */
+        .gift-wrapper {
+            position: relative;
+            width: 200px;
+            height: 180px;
+            margin: 10px auto 30px;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        /* Using base64 or external for a complex gift box is better, but building a CSS one */
+        .gift-base {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 80px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+        .gift-base::before { /* Ribbon V */
+            content: ''; position: absolute; left: 50%; transform: translateX(-50%);
+            width: 24px; height: 100%; background: #e74c3c;
+        }
+        
+        .gift-lid {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 25px;
+            background: #f5f5f5;
+            border-radius: 4px;
+            z-index: 5;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            animation: lidPop 2s infinite alternate ease-in-out;
+        }
+        .gift-lid::before {
+            content: ''; position: absolute; left: 50%; transform: translateX(-50%);
+            width: 24px; height: 100%; background: #e74c3c;
+        }
+
+        .gift-bow {
+            position: absolute;
+            bottom: 125px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px; height: 40px;
+            z-index: 6;
+            animation: lidPop 2s infinite alternate ease-in-out;
+        }
+        .gift-bow::before, .gift-bow::after {
+            content: ''; position: absolute; width: 35px; height: 25px;
+            border: 6px solid #e74c3c; border-radius: 50px 50px 0 50px; top: 10px;
+        }
+        .gift-bow::before { left: -15px; transform: rotate(-30deg); }
+        .gift-bow::after { right: -15px; transform: rotate(30deg) scaleX(-1); border-radius: 50px 50px 50px 0; }
+
+        .gift-burst-text {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--promo-green);
+            font-weight: 900;
+            font-size: 1.4rem;
+            text-align: center;
+            width: 100%;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.8);
+            z-index: 3;
+            line-height: 1.1;
+        }
+
+        @keyframes lidPop {
+            0%, 70% { transform: translateX(-50%) translateY(0); }
+            100% { transform: translateX(-50%) translateY(-15px) rotate(3deg); }
+        }
+
+        /* Timer Area */
+        .res-expira {
+            color: var(--promo-green);
+            font-size: 1.1rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .timer-display {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--promo-green);
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(46, 204, 113, 0.4);
+        }
+
+        .res-footer-text {
+            color: var(--promo-green);
+            font-size: 1.1rem;
+            font-weight: 800;
+            line-height: 1.4;
+            padding: 0 20px;
+            text-transform: uppercase;
+        }
+
+        /* Sticky CTA Post Win */
+        .sticky-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px 20px calc(15px + env(safe-area-inset-bottom));
+            background: rgba(5, 8, 22, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(46, 204, 113, 0.3);
+            z-index: 1000;
+            display: none; /* hidden initially */
+            justify-content: center;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        /* Modal (Lose 1st spin) */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .modal-overlay.active {
+            opacity: 1; pointer-events: auto;
+        }
+        .modal-content {
+            background: var(--bg-dark);
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%; max-width: 350px;
+            text-align: center;
+            transform: scale(0.8);
+            transition: transform 0.3s;
+            box-shadow: 0 0 30px rgba(29, 111, 255, 0.3);
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+        .modal-title { color: white; font-size: 1.8rem; font-weight: 900; margin-bottom: 10px; }
+        .modal-text { color: #ccc; margin-bottom: 20px; font-size: 1.1rem; }
+
+        /* Social Proof Notification */
+        .social-proof {
+            position: fixed;
+            bottom: calc(16px + env(safe-area-inset-bottom));
+            left: 16px;
+            background: rgba(20, 25, 40, 0.8);
+            border: 1px solid var(--primary);
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(-150%);
+            transition: transform 0.5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            z-index: 999;
+            backdrop-filter: blur(5px);
+        }
+        .social-proof.show { transform: translateX(0); }
+        /* Move up if result active */
+        body.result-mode .social-proof { bottom: calc(110px + env(safe-area-inset-bottom)); }
+
+        #confetti-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 1500;
+        }
+
+    </style>
+</head>
+<body>
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="app-container" id="main-container">
+        
+        <!-- Top Logo -->
+        <img src="https://res.cloudinary.com/dm9mnc97u/image/upload/v1780621580/1777861021_logo_muajlz.png" alt="FlowBet" class="header-logo" id="main-logo">
+
+        <!-- Hero Section (Visible initially) -->
+        <div class="hero-text" id="hero-section">
+            <h1>Gire e Ganhe!</h1>
+            <p>Seu bônus de boas-vindas está te esperando.</p>
+        </div>
+
+        <!-- Wheel Section -->
+        <div class="wheel-container" id="wheel-section">
+            <div class="wheel-pointer"></div>
+            <div class="wheel-center-dot"></div>
+            
+            <!-- Procedurally generated SVG Wheel for better scaling -->
+            <svg class="wheel-svg" id="wheel" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#0a192f;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#1D6FFF;stop-opacity:1" />
+                    </linearGradient>
+                    <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#050816;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#0a192f;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                
+                <g id="wheel-slices"></g>
+                <g id="wheel-texts"></g>
+            </svg>
+        </div>
+
+        <!-- Spin Button -->
+        <button class="btn btn-primary" id="spin-btn" style="margin-bottom: 20px;">
+            GIRAR AGORA
+        </button>
+
+        <!-- RESULT SECTION (Hidden initially, matches reference) -->
+        <section id="result-section">
+            <div class="res-parabens">PARABÉNS</div>
+            <div class="res-voce-ganhou">VOCÊ GANHOU 50</div>
+            <div class="res-premio">GIROS GRÁTIS</div>
+            <div class="res-condicao">NO PRIMEIRO DEPÓSITO DE R$20</div>
+            
+            <!-- Custom CSS Gift Element -->
+            <div class="gift-wrapper">
+                <div class="gift-bow"></div>
+                <div class="gift-lid"></div>
+                <div class="gift-burst-text">50 GIROS<br>GRÁTIS</div>
+                <div class="gift-base"></div>
+            </div>
+
+            <div class="res-expira">OFERTA IMPERDÍVEL! EXPIRA EM</div>
+            <div class="timer-display" id="timer">04:54</div>
+            
+            <div class="res-footer-text">
+                DEPOSITE APENAS R$20 E<br>
+                DESBLOQUEIE 50 GIROS GRÁTIS!!
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Sticky Footer CTA (Visible only on win) -->
+    <div class="sticky-footer" id="sticky-footer">
+        <button class="btn btn-green" style="animation: pulse-btn 2s infinite;" onclick="window.location.href='https://flowbet.com/register'">
+            CADASTRE-SE E RESGATE AGORA!
+        </button>
+    </div>
+
+    <!-- Modal: Try Again (1st Spin) -->
+    <div class="modal-overlay" id="lose-modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Quase lá! 😕</h2>
+            <p class="modal-text">Não foi dessa vez, mas a sorte sorri para quem persiste.</p>
+            <p class="modal-text" style="color: var(--accent); font-weight: 800;">VOCÊ TEM MAIS 1 GIRO!</p>
+            <button class="btn btn-primary" id="try-again-btn">
+                TENTAR NOVAMENTE
+            </button>
+        </div>
+    </div>
+
+    <!-- Social Proof popup -->
+    <div class="social-proof" id="social-proof">
+        <span style="font-size: 1.2rem;">🎁</span>
+        <span id="sp-text">João D. ganhou 50 Giros</span>
+    </div>
+
+    <script>
+        // --- Wheel Generation ---
+        const wheelSlices = document.getElementById('wheel-slices');
+        const wheelTexts = document.getElementById('wheel-texts');
+        const segments = 8;
+        const radius = 50;
+        const cx = 50;
+        const cy = 50;
+        const angle = 360 / segments;
+
+        const prizes = ["R$10", "NADA", "50 GIROS", "R$5", "100 GIROS", "NADA", "20 GIROS", "R$50"];
+
+        for (let i = 0; i < segments; i++) {
+            const startAngle = (i * angle - 90) * Math.PI / 180;
+            const endAngle = ((i + 1) * angle - 90) * Math.PI / 180;
+            
+            const x1 = cx + radius * Math.cos(startAngle);
+            const y1 = cy + radius * Math.sin(startAngle);
+            const x2 = cx + radius * Math.cos(endAngle);
+            const y2 = cy + radius * Math.sin(endAngle);
+
+            // Alternate colors
+            const fill = i % 2 === 0 ? "url(#grad1)" : "url(#grad2)";
+            
+            // Draw slice
+            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute("d", `M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 0 1 ${x2} ${y2} Z`);
+            path.setAttribute("fill", fill);
+            path.setAttribute("stroke", "#1D6FFF");
+            path.setAttribute("stroke-width", "0.5");
+            wheelSlices.appendChild(path);
+
+            // Add text
+            const textAngle = (i * angle + angle / 2 - 90) * Math.PI / 180;
+            const tx = cx + (radius * 0.7) * Math.cos(textAngle);
+            const ty = cy + (radius * 0.7) * Math.sin(textAngle);
+            
+            const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            text.setAttribute("x", tx);
+            text.setAttribute("y", ty);
+            text.setAttribute("fill", "#fff");
+            text.setAttribute("font-size", "4");
+            text.setAttribute("font-family", "Montserrat");
+            text.setAttribute("font-weight", "bold");
+            text.setAttribute("text-anchor", "middle");
+            text.setAttribute("transform", `rotate(${i * angle + angle / 2}, ${tx}, ${ty})`);
+            text.textContent = prizes[i];
+            wheelTexts.appendChild(text);
+        }
+
+        // --- Logic State ---
+        let spinCount = 0;
+        let isSpinning = false;
+        let currentRotation = 0;
+        const wheelElement = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spin-btn');
+        const loseModal = document.getElementById('lose-modal');
+        const tryAgainBtn = document.getElementById('try-again-btn');
+
+        function spin() {
+            if (isSpinning) return;
+            isSpinning = true;
+            spinCount++;
+            
+            spinBtn.style.opacity = '0.5';
+            spinBtn.style.pointerEvents = 'none';
+
+            // Calculate rotation
+            const spins = 5; // Base spins
+            let targetSegment = 0;
+
+            if (spinCount === 1) {
+                // Force loss (e.g., segment 1 "NADA")
+                targetSegment = 1; 
+            } else {
+                // Force Win (e.g., segment 2 "50 GIROS")
+                targetSegment = 2;
+            }
+
+            // Calculate exact degree to land on center of target segment
+            const segmentAngle = 360 / segments;
+            const targetDegree = 360 - (targetSegment * segmentAngle) - (segmentAngle / 2);
+            
+            currentRotation += (360 * spins) + targetDegree - (currentRotation % 360);
+            
+            wheelElement.style.transform = `rotate(${currentRotation}deg)`;
+
+            // Wait for animation to finish
+            setTimeout(() => {
+                isSpinning = false;
+                handleSpinEnd();
+            }, 5000); // SVG transition is 5s
+        }
+
+        function handleSpinEnd() {
+            if (spinCount === 1) {
+                // Show lose modal
+                loseModal.classList.add('active');
+            } else {
+                // Win Mode
+                showWinScreen();
+            }
+        }
+
+        spinBtn.addEventListener('click', spin);
+
+        tryAgainBtn.addEventListener('click', () => {
+            loseModal.classList.remove('active');
+            spinBtn.style.opacity = '1';
+            spinBtn.style.pointerEvents = 'auto';
+            spinBtn.innerText = "ÚLTIMO GIRO!";
+        });
+
+        function showWinScreen() {
+            fireConfetti();
+            document.body.classList.add('result-mode');
+            
+            // Hide initial elements
+            document.getElementById('hero-section').style.display = 'none';
+            document.getElementById('wheel-section').style.display = 'none';
+            spinBtn.style.display = 'none';
+            document.getElementById('main-logo').style.width = "140px"; // Make logo smaller
+
+            // Show result elements
+            const resSec = document.getElementById('result-section');
+            const stickyFooter = document.getElementById('sticky-footer');
+            
+            resSec.style.display = 'flex';
+            stickyFooter.style.display = 'flex';
+
+            startTimer(4, 54); // 04:54
+        }
+
+        function startTimer(minutes, seconds) {
+            const timerDisplay = document.getElementById('timer');
+            let time = (minutes * 60) + seconds;
+
+            const interval = setInterval(() => {
+                const m = Math.floor(time / 60);
+                const s = time % 60;
+                
+                timerDisplay.innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                
+                if (time <= 0) {
+                    clearInterval(interval);
+                }
+                time--;
+            }, 1000);
+        }
+
+        // --- Social Proof ---
+        const names = ["Marcos", "Ana", "Julio", "Carla", "Pedro", "Luiza"];
+        const spElement = document.getElementById('social-proof');
+        const spText = document.getElementById('sp-text');
+
+        setInterval(() => {
+            if(loseModal.classList.contains('active')) return; // pause if modal open
+
+            const name = names[Math.floor(Math.random() * names.length)];
+            spText.innerText = `${name} acabou de ganhar 50 Giros!`;
+            
+            spElement.classList.add('show');
+            setTimeout(() => {
+                spElement.classList.remove('show');
+            }, 4000);
+        }, 12000);
+
+        // --- Simple Confetti ---
+        function fireConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const pieces = [];
+            const colors = ['#1D6FFF', '#00F0FF', '#35FF87', '#ffffff'];
+
+            for(let i=0; i<100; i++) {
+                pieces.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2 + 100,
+                    vx: (Math.random() - 0.5) * 20,
+                    vy: (Math.random() - 1) * 20,
+                    size: Math.random() * 10 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = false;
+                
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.5; // gravity
+                    
+                    if(p.y < canvas.height) active = true;
+
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, p.size, p.size);
+                });
+
+                if(active) requestAnimationFrame(animate);
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>
