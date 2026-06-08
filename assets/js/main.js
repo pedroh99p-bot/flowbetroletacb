@@ -4,7 +4,7 @@ const CONFIG = {
   GTM_ID: "",
   META_PIXEL_ID: "36368843496064161",
   TIKTOK_PIXEL_ID: "",
-  USE_AUDIO_FILES: false,
+  USE_AUDIO_FILES: true,
   ...(window.CONFIG || {}),
 };
 
@@ -14,6 +14,16 @@ const GTM_ID = CONFIG.GTM_ID;
 const META_PIXEL_ID = CONFIG.META_PIXEL_ID;
 const TIKTOK_PIXEL_ID = CONFIG.TIKTOK_PIXEL_ID;
 const USE_AUDIO_FILES = CONFIG.USE_AUDIO_FILES;
+
+const FIRST_SPIN_DURATION = 4200;
+const SECOND_SPIN_DURATION = 5200;
+const SPIN_FADE_MS = 220;
+const SPIN_START_RATE = 1.22;
+const SPIN_MID_RATE = 1.0;
+const SPIN_END_RATE = 0.72;
+const SPIN_START_VOLUME = 0.08;
+const SPIN_MID_VOLUME = 0.2;
+const SPIN_END_VOLUME = 0.06;
 
 window.CONFIG = CONFIG;
 
@@ -30,17 +40,17 @@ const registerCta = document.querySelector("#registerCta");
 const AUDIO_PATHS = {
   click: "/assets/audio/click.mp3",
   spin: "/assets/audio/spin.mp3",
+  almost: "/assets/audio/almost.mp3",
   win: "/assets/audio/win.mp3",
 };
 
-const sounds = USE_AUDIO_FILES ? {
-  click: new Audio(AUDIO_PATHS.click),
-  spin: new Audio(AUDIO_PATHS.spin),
-  win: new Audio(AUDIO_PATHS.win),
-} : {
-  click: null,
-  spin: null,
-  win: null,
+const audioState = {
+  context: null,
+  availability: {},
+  probes: {},
+  warned: new Set(),
+  sounds: {},
+  spinController: null,
 };
 
 let round = 0;
@@ -50,12 +60,7 @@ let isSpinning = false;
 let rewardUnlocked = false;
 let timerId;
 let confettiFrame;
-let audioContext;
-let spinTone;
 
-if (sounds.spin) {
-  sounds.spin.loop = true;
-}
 registerCta.href = CTA_URL;
 
 function trackEvent(eventName, params = {}) {
@@ -71,6 +76,64 @@ function trackEvent(eventName, params = {}) {
   }
 }
 
+function warnAudioOnce(key, message) {
+  if (audioState.warned.has(key)) {
+    return;
+  }
+
+  audioState.warned.add(key);
+  console.warn(`[audio] ${message}`);
+}
+
+function shouldUseAudioFiles() {
+  return USE_AUDIO_FILES && /^https?:$/.test(window.location.protocol);
+}
+
+function primeAudioAvailability() {
+  if (!shouldUseAudioFiles()) {
+    return;
+  }
+
+  Object.keys(AUDIO_PATHS).forEach((name) => {
+    probeAudioAvailability(name);
+  });
+}
+
+function probeAudioAvailability(name) {
+  if (!shouldUseAudioFiles()) {
+    return Promise.resolve(false);
+  }
+
+  if (typeof audioState.availability[name] === "boolean") {
+    return Promise.resolve(audioState.availability[name]);
+  }
+
+  if (audioState.probes[name]) {
+    return audioState.probes[name];
+  }
+
+  audioState.probes[name] = fetch(AUDIO_PATHS[name], {
+    method: "HEAD",
+    cache: "no-store",
+  })
+    .then((response) => {
+      audioState.availability[name] = response.ok;
+
+      if (!response.ok) {
+        warnAudioOnce(name, `${name}.mp3 ausente, usando fallback sintetico.`);
+      }
+
+      return response.ok;
+    })
+    .catch(() => {
+      audioState.availability[name] = false;
+      warnAudioOnce(name, `${name}.mp3 indisponivel, usando fallback sintetico.`);
+      return false;
+    });
+
+  return audioState.probes[name];
+}
+
 function getAudioContext() {
   const AudioContext = window.AudioContext || window.webkitAudioContext;
 
@@ -78,18 +141,75 @@ function getAudioContext() {
     return null;
   }
 
-  if (!audioContext) {
-    audioContext = new AudioContext();
+  if (!audioState.context) {
+    audioState.context = new AudioContext();
   }
 
-  if (audioContext.state === "suspended") {
-    audioContext.resume().catch(() => {});
+  if (audioState.context.state === "suspended") {
+    audioState.context.resume().catch(() => {});
   }
 
-  return audioContext;
+  return audioState.context;
 }
 
-function playTone(frequency, duration, type = "sine", volume = 0.06, delay = 0) {
+function getFileSound(name) {
+  if (!shouldUseAudioFiles() || !audioState.availability[name]) {
+    return null;
+  }
+
+  if (!audioState.sounds[name]) {
+    const sound = new Audio(AUDIO_PATHS[name]);
+    sound.preload = "auto";
+
+    if (name === "spin") {
+      sound.loop = true;
+    }
+
+    audioState.sounds[name] = sound;
+  }
+
+  return audioState.sounds[name];
+}
+
+function lerp(start, end, amount) {
+  return start + (end - start) * amount;
+}
+
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function getSpinEnvelope(progress) {
+  if (progress < 0.18) {
+    const phase = progress / 0.18;
+    return {
+      rate: lerp(SPIN_START_RATE, 1.08, phase),
+      volume: lerp(SPIN_START_VOLUME, SPIN_MID_VOLUME, phase),
+      frequency: lerp(126, 178, phase),
+      gain: lerp(0.02, 0.045, phase),
+    };
+  }
+
+  if (progress < 0.72) {
+    const phase = (progress - 0.18) / 0.54;
+    return {
+      rate: lerp(1.08, SPIN_MID_RATE, phase),
+      volume: lerp(SPIN_MID_VOLUME, 0.17, phase),
+      frequency: lerp(178, 152, phase),
+      gain: lerp(0.045, 0.03, phase),
+    };
+  }
+
+  const phase = (progress - 0.72) / 0.28;
+  return {
+    rate: lerp(SPIN_MID_RATE, SPIN_END_RATE, phase),
+    volume: lerp(0.17, SPIN_END_VOLUME, phase),
+    frequency: lerp(152, 96, phase),
+    gain: lerp(0.03, 0.01, phase),
+  };
+}
+
+function playTone(frequency, duration, type, volume, delay) {
   const context = getAudioContext();
 
   if (!context) {
@@ -109,86 +229,241 @@ function playTone(frequency, duration, type = "sine", volume = 0.06, delay = 0) 
   oscillator.stop(startAt + duration);
 }
 
-function playSyntheticSound(name) {
-  if (name === "click") {
-    playTone(880, 0.055, "square", 0.035);
-    return;
-  }
-
-  if (name === "spin") {
-    const context = getAudioContext();
-
-    if (!context || spinTone) {
-      return;
-    }
-
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = "sawtooth";
-    oscillator.frequency.setValueAtTime(118, context.currentTime);
-    oscillator.frequency.linearRampToValueAtTime(178, context.currentTime + 0.25);
-    gain.gain.setValueAtTime(0.018, context.currentTime);
-    oscillator.connect(gain);
-    gain.connect(context.destination);
-    oscillator.start();
-    spinTone = { oscillator, gain };
-    return;
-  }
-
-  if (name === "win") {
-    [440, 620, 780, 1040].forEach((frequency, index) => {
-      playTone(frequency, 0.13, "triangle", 0.06, index * 0.09);
-    });
-  }
-}
-
-function playFileSound(name) {
-  const sound = sounds[name];
+function playFileCue(name, volume) {
+  const sound = getFileSound(name);
 
   if (!sound) {
-    return;
+    return false;
   }
 
   try {
+    sound.pause();
     sound.currentTime = 0;
+    sound.volume = volume;
+    sound.playbackRate = 1;
     const playRequest = sound.play();
 
     if (playRequest && typeof playRequest.catch === "function") {
-      playRequest.catch(() => {});
+      playRequest.catch(() => {
+        warnAudioOnce(`${name}-play`, `nao foi possivel tocar ${name}.mp3, usando fallback sintetico.`);
+      });
     }
+
+    return true;
   } catch (error) {
-    // Missing files, unsupported codecs, or autoplay limits should not block the page.
+    warnAudioOnce(`${name}-play`, `nao foi possivel tocar ${name}.mp3, usando fallback sintetico.`);
+    return false;
   }
 }
 
-function playSound(name) {
-  if (USE_AUDIO_FILES) {
-    playFileSound(name);
+function playClickSound() {
+  if (playFileCue("click", 0.42)) {
     return;
   }
 
-  playSyntheticSound(name);
+  playTone(920, 0.05, "square", 0.03, 0);
 }
 
-function stopSpinSound() {
-  try {
-    if (sounds.spin) {
-      sounds.spin.pause();
-      sounds.spin.currentTime = 0;
-    }
-  } catch (error) {
-    // Audio fallback only.
+function playAlmostSound() {
+  if (playFileCue("almost", 0.55)) {
+    return;
   }
 
-  if (spinTone) {
-    try {
-      spinTone.gain.gain.exponentialRampToValueAtTime(0.001, getAudioContext().currentTime + 0.12);
-      spinTone.oscillator.stop(getAudioContext().currentTime + 0.14);
-    } catch (error) {
-      // Synthetic audio fallback only.
+  [
+    [520, 0.12, 0],
+    [470, 0.14, 0.08],
+    [420, 0.16, 0.16],
+  ].forEach(([frequency, duration, delay]) => {
+    playTone(frequency, duration, "triangle", 0.05, delay);
+  });
+}
+
+function playWinSound() {
+  if (playFileCue("win", 0.68)) {
+    return;
+  }
+
+  [
+    [440, 0.12, 0],
+    [620, 0.12, 0.08],
+    [820, 0.14, 0.16],
+    [1080, 0.18, 0.24],
+  ].forEach(([frequency, duration, delay]) => {
+    playTone(frequency, duration, "triangle", 0.06, delay);
+  });
+}
+
+function cleanupSpinController() {
+  if (!audioState.spinController) {
+    return;
+  }
+
+  if (audioState.spinController.rafId) {
+    cancelAnimationFrame(audioState.spinController.rafId);
+  }
+
+  audioState.spinController = null;
+}
+
+function updateSyntheticSpinEnvelope(controller) {
+  const progress = clamp((performance.now() - controller.startTime) / controller.durationMs, 0, 1);
+  const envelope = getSpinEnvelope(progress);
+
+  try {
+    controller.oscillator.frequency.setValueAtTime(envelope.frequency, controller.context.currentTime);
+    controller.gain.gain.setValueAtTime(envelope.gain, controller.context.currentTime);
+  } catch (error) {
+    warnAudioOnce("spin-synth-update", "falha ao atualizar o fallback sintetico do giro.");
+  }
+
+  if (progress < 1 && audioState.spinController === controller) {
+    controller.rafId = requestAnimationFrame(() => updateSyntheticSpinEnvelope(controller));
+  }
+}
+
+function updateFileSpinEnvelope(controller) {
+  const progress = clamp((performance.now() - controller.startTime) / controller.durationMs, 0, 1);
+  const envelope = getSpinEnvelope(progress);
+
+  try {
+    controller.audio.playbackRate = envelope.rate;
+    controller.audio.volume = envelope.volume;
+  } catch (error) {
+    warnAudioOnce("spin-file-update", "falha ao atualizar o audio de giro, usando valores atuais.");
+  }
+
+  if (progress < 1 && audioState.spinController === controller) {
+    controller.rafId = requestAnimationFrame(() => updateFileSpinEnvelope(controller));
+  }
+}
+
+function startSyntheticSpinSound(durationMs) {
+  const context = getAudioContext();
+
+  if (!context) {
+    return;
+  }
+
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  oscillator.type = "sawtooth";
+  oscillator.frequency.setValueAtTime(126, context.currentTime);
+  gain.gain.setValueAtTime(0.001, context.currentTime);
+  oscillator.connect(gain);
+  gain.connect(context.destination);
+  oscillator.start();
+
+  const controller = {
+    kind: "synthetic",
+    context,
+    oscillator,
+    gain,
+    startTime: performance.now(),
+    durationMs,
+    rafId: 0,
+  };
+
+  audioState.spinController = controller;
+  controller.rafId = requestAnimationFrame(() => updateSyntheticSpinEnvelope(controller));
+}
+
+function startFileSpinSound(durationMs) {
+  const spinSound = getFileSound("spin");
+
+  if (!spinSound) {
+    startSyntheticSpinSound(durationMs);
+    return;
+  }
+
+  try {
+    spinSound.pause();
+    spinSound.currentTime = 0;
+    spinSound.volume = 0.001;
+    spinSound.playbackRate = SPIN_START_RATE;
+    const playRequest = spinSound.play();
+
+    if (playRequest && typeof playRequest.catch === "function") {
+      playRequest.catch(() => {
+        warnAudioOnce("spin-play", "nao foi possivel tocar spin.mp3, usando fallback sintetico.");
+      });
     }
 
-    spinTone = null;
+    const controller = {
+      kind: "file",
+      audio: spinSound,
+      startTime: performance.now(),
+      durationMs,
+      rafId: 0,
+    };
+
+    audioState.spinController = controller;
+    controller.rafId = requestAnimationFrame(() => updateFileSpinEnvelope(controller));
+  } catch (error) {
+    warnAudioOnce("spin-play", "nao foi possivel tocar spin.mp3, usando fallback sintetico.");
+    startSyntheticSpinSound(durationMs);
+  }
+}
+
+function startSpinSound(durationMs) {
+  stopSpinSoundWithFade(0);
+
+  if (shouldUseAudioFiles() && audioState.availability.spin) {
+    startFileSpinSound(durationMs);
+    return;
+  }
+
+  startSyntheticSpinSound(durationMs);
+}
+
+function stopSpinSoundWithFade(fadeMs = SPIN_FADE_MS) {
+  const controller = audioState.spinController;
+
+  if (!controller) {
+    return;
+  }
+
+  cleanupSpinController();
+
+  if (controller.kind === "file") {
+    const startVolume = controller.audio.volume;
+    const startRate = controller.audio.playbackRate;
+    const startedAt = performance.now();
+
+    function fadeStep() {
+      const progress = clamp((performance.now() - startedAt) / fadeMs, 0, 1);
+      const nextVolume = lerp(startVolume, 0.001, progress);
+      const nextRate = lerp(startRate, SPIN_END_RATE, progress);
+      controller.audio.volume = nextVolume;
+      controller.audio.playbackRate = nextRate;
+
+      if (progress < 1) {
+        requestAnimationFrame(fadeStep);
+        return;
+      }
+
+      controller.audio.pause();
+      controller.audio.currentTime = 0;
+      controller.audio.volume = SPIN_MID_VOLUME;
+      controller.audio.playbackRate = 1;
+    }
+
+    requestAnimationFrame(fadeStep);
+    return;
+  }
+
+  if (controller.kind === "synthetic") {
+    try {
+      const now = controller.context.currentTime;
+      controller.gain.gain.cancelScheduledValues(now);
+      controller.gain.gain.setValueAtTime(controller.gain.gain.value || 0.01, now);
+      controller.gain.gain.exponentialRampToValueAtTime(0.001, now + fadeMs / 1000);
+      controller.oscillator.frequency.cancelScheduledValues(now);
+      controller.oscillator.frequency.setValueAtTime(controller.oscillator.frequency.value || 100, now);
+      controller.oscillator.frequency.exponentialRampToValueAtTime(82, now + fadeMs / 1000);
+      controller.oscillator.stop(now + fadeMs / 1000 + 0.02);
+    } catch (error) {
+      warnAudioOnce("spin-stop", "falha ao encerrar o fallback sintetico do giro.");
+    }
   }
 }
 
@@ -268,6 +543,7 @@ function startConfetti() {
 }
 
 function openRewardModal() {
+  const isFirstOpen = !rewardUnlocked;
   rewardUnlocked = true;
   rewardModal.hidden = false;
   spinButton.disabled = false;
@@ -276,16 +552,19 @@ function openRewardModal() {
   updateAttempts("Recompensa liberada");
   startTimer();
   startConfetti();
-  trackEvent("RewardShown", { round });
+  if (isFirstOpen) {
+    trackEvent("RewardShown", { round });
+  }
 }
 
 function finishSpin() {
-  stopSpinSound();
+  stopSpinSoundWithFade();
   isSpinning = false;
 
   if (round === 1) {
     attempts = 1;
     updateAttempts("Rodada final liberada");
+    playAlmostSound();
     setMessage("Quase! Você desbloqueou sua rodada final.");
     spinButton.disabled = false;
     spinButtonText.textContent = "GIRAR NOVAMENTE";
@@ -294,8 +573,26 @@ function finishSpin() {
 
   attempts = 0;
   updateAttempts("Recompensa liberada");
-  playSound("win");
+  playWinSound();
   openRewardModal();
+}
+
+function getSpinConfig(roundNumber) {
+  if (roundNumber === 1) {
+    return {
+      durationMs: FIRST_SPIN_DURATION,
+      rotationDelta: 1710,
+      buttonText: "GIRANDO",
+      message: "Girando...",
+    };
+  }
+
+  return {
+    durationMs: SECOND_SPIN_DURATION,
+    rotationDelta: 1980,
+    buttonText: "GIRANDO",
+    message: "Girando para revelar sua recompensa...",
+  };
 }
 
 function spinWheel() {
@@ -309,22 +606,19 @@ function spinWheel() {
   }
 
   round += 1;
+  const spin = getSpinConfig(round);
   isSpinning = true;
   spinButton.disabled = true;
-  spinButtonText.textContent = "GIRANDO";
-  playSound("click");
-  playSound("spin");
+  spinButtonText.textContent = spin.buttonText;
+  playClickSound();
+  startSpinSound(spin.durationMs);
 
-  const isFinalRound = round === 2;
-  const targetRotation = isFinalRound ? 1980 : 1710;
-  const duration = isFinalRound ? "5.25s" : "4.15s";
+  trackEvent(round === 2 ? "SpinSecondClick" : "SpinFirstClick", { round });
 
-  trackEvent(isFinalRound ? "SpinSecondClick" : "SpinFirstClick", { round });
-
-  currentRotation += targetRotation;
-  wheel.style.transitionDuration = duration;
+  currentRotation += spin.rotationDelta;
+  wheel.style.transitionDuration = `${spin.durationMs}ms`;
   wheel.style.transform = `rotate(${currentRotation}deg)`;
-  setMessage(isFinalRound ? "Girando para revelar sua recompensa..." : "Girando...");
+  setMessage(spin.message);
 }
 
 registerCta.addEventListener("click", () => {
@@ -340,4 +634,5 @@ trackEvent("PageView", {
   metaPixelId: META_PIXEL_ID,
   tiktokPixelId: TIKTOK_PIXEL_ID,
 });
+primeAudioAvailability();
 updateAttempts();
