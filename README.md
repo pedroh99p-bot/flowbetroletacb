@@ -17,10 +17,12 @@ Os arquivos de áudio podem ser adicionados depois nos caminhos acima. O JavaScr
 
 ## Link do Telegram
 
-Troque o link do CTA final em `index.html`, no elemento:
+Troque o link do CTA final em `index.html`, dentro do objeto `CONFIG`:
 
-```html
-<a class="cta-button" id="telegramCta" href="https://t.me/seu-link-aqui">
+```js
+window.CONFIG = {
+  TELEGRAM_URL: "https://t.me/seu-link-aqui",
+};
 ```
 
 ## Pixels e tags
@@ -28,6 +30,19 @@ Troque o link do CTA final em `index.html`, no elemento:
 Os placeholders para GTM, Meta Pixel e TikTok Pixel estão no `<head>` do `index.html`.
 
 O placeholder do `noscript` do GTM está logo após a abertura do `<body>`.
+
+Os IDs também podem ser preenchidos no `CONFIG`:
+
+```js
+GTM_ID: "",
+META_PIXEL_ID: "",
+TIKTOK_PIXEL_ID: "",
+USE_AUDIO_FILES: false,
+```
+
+Eventos emitidos pelo JavaScript: `PageView`, `SpinFirstClick`, `SpinSecondClick`, `RewardShown` e `TelegramClick`.
+
+Por padrão, os efeitos sonoros usam Web Audio para evitar erros quando os `.mp3` ainda não existem. Para usar os arquivos reais em `/assets/audio`, adicione `click.mp3`, `spin.mp3` e `win.mp3` e altere `USE_AUDIO_FILES` para `true`.
 
 ## Teste local
 
@@ -48,4 +63,4 @@ npx serve .
 
 ## Implementação
 
-A página contém roleta com 8 fatias, duas rodadas scriptadas, parada em quase prêmio na primeira tentativa, liberação de 50 giros grátis na segunda, modal final com CTA para Telegram, timer e efeito leve de confetes sem bibliotecas externas.
+A página contém roleta com 8 fatias, duas rodadas scriptadas, parada em quase prêmio na primeira tentativa, liberação de 50 giros grátis na segunda, modal final com CTA para Telegram, timer vermelho e efeito leve de confetes sem bibliotecas externas.

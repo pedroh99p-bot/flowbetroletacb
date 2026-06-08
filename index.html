@@ -2,8 +2,11 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#04132f">
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    >
+    <meta name="theme-color" content="#020818">
     <meta
       name="description"
       content="Roleta promocional Flowbet para liberar uma recompensa de giros grátis."
@@ -15,12 +18,18 @@
     <!-- TikTok Pixel: cole o script oficial do TikTok Pixel aqui. -->
 
     <link rel="preconnect" href="https://res.cloudinary.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap"
+      rel="stylesheet"
+    >
     <link rel="stylesheet" href="./assets/css/styles.css">
   </head>
   <body>
     <!-- GTM noscript: cole o iframe oficial do Google Tag Manager aqui. -->
     <main class="app-shell">
-      <section class="presell-card" aria-labelledby="pageTitle">
+      <section class="presell-shell" aria-labelledby="pageTitle">
         <header class="hero-header">
           <img
             class="brand-logo"
@@ -29,18 +38,18 @@
             width="220"
             height="62"
           >
-          <p class="eyebrow">Roleta promocional especial</p>
+          <p class="eyebrow">ROLETA PROMOCIONAL ESPECIAL</p>
         </header>
 
         <div class="hero-copy">
-          <h1 id="pageTitle">Gire a roleta e veja sua recompensa</h1>
-          <p>Você tem 2 tentativas para liberar giros grátis.</p>
+          <h1 id="pageTitle">GIRE A ROLETA E<br>LIBERE SEUS GIROS</h1>
+          <p>Você tem 2 tentativas para ativar a recompensa especial.</p>
         </div>
 
         <section class="roulette-section" aria-label="Roleta promocional">
           <div class="wheel-frame">
             <div class="wheel-pointer" aria-hidden="true"></div>
-            <div class="wheel-glow" aria-hidden="true"></div>
+            <div class="wheel-halo" aria-hidden="true"></div>
             <div class="wheel" id="wheel">
               <div class="slice-label slice-1">10<br>GIROS</div>
               <div class="slice-label slice-2">20<br>GIROS</div>
@@ -48,23 +57,25 @@
               <div class="slice-label slice-4">RODADA<br>EXTRA</div>
               <div class="slice-label slice-5">30<br>GIROS</div>
               <div class="slice-label slice-6">TENTE<br>DE NOVO</div>
-              <div class="slice-label slice-7">50<br>GIROS</div>
+              <div class="slice-label slice-7 is-prize">50<br>GIROS</div>
               <div class="slice-label slice-8">BÔNUS<br>FLOW</div>
             </div>
 
             <button class="spin-button" id="spinButton" type="button" aria-label="Girar roleta">
-              <img
-                src="https://res.cloudinary.com/dm9mnc97u/image/upload/v1780623882/Design_sem_nome_5_ngzv4w.png"
-                alt=""
-                width="72"
-                height="72"
-              >
-              <span>GIRAR</span>
+              <span class="spin-button-media" aria-hidden="true">
+                <img
+                  src="https://res.cloudinary.com/dm9mnc97u/image/upload/v1780623882/Design_sem_nome_5_ngzv4w.png"
+                  alt=""
+                  width="64"
+                  height="64"
+                >
+              </span>
+              <span class="spin-button-text">GIRAR</span>
             </button>
           </div>
 
-          <p class="attempts" id="attemptsText">Tentativas disponíveis: 2</p>
-          <p class="result-message" id="resultMessage" aria-live="polite">Toque no centro da roleta para começar.</p>
+          <p class="attempts" id="attemptsText">Tentativas restantes: 2</p>
+          <p class="result-message" id="resultMessage" aria-live="polite">Toque no centro para começar.</p>
         </section>
 
         <footer class="legal-footer">
@@ -85,8 +96,8 @@
           height="54"
         >
         <h2 id="modalTitle">PARABÉNS!</h2>
-        <p class="reward-title">VOCÊ LIBEROU 50 GIROS GRÁTIS</p>
-        <p class="reward-copy">Entre no grupo oficial para receber o passo a passo de ativação da sua recompensa.</p>
+        <p class="reward-title">50 GIROS GRÁTIS LIBERADOS</p>
+        <p class="reward-copy">Entre no grupo oficial para receber o passo a passo de ativação.</p>
 
         <div class="timer-block" aria-live="polite">
           <span>Oferta disponível por:</span>
@@ -101,6 +112,15 @@
       </div>
     </div>
 
+    <script>
+      window.CONFIG = {
+        TELEGRAM_URL: "https://t.me/seu-link-aqui",
+        GTM_ID: "",
+        META_PIXEL_ID: "",
+        TIKTOK_PIXEL_ID: "",
+        USE_AUDIO_FILES: false,
+      };
+    </script>
     <script src="./assets/js/main.js" defer></script>
   </body>
 </html>
