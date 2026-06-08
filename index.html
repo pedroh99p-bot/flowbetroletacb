@@ -3,8 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#071a3d">
-    <meta name="description" content="Roleta promocional Flowbet com experiencia mobile-first.">
+    <meta name="theme-color" content="#04132f">
+    <meta
+      name="description"
+      content="Roleta promocional Flowbet para liberar uma recompensa de giros grátis."
+    >
     <title>Flowbet | Roleta Promocional</title>
 
     <!-- GTM: cole o script oficial do Google Tag Manager aqui. -->
@@ -16,52 +19,85 @@
   </head>
   <body>
     <!-- GTM noscript: cole o iframe oficial do Google Tag Manager aqui. -->
-    <main class="page-shell">
-      <header class="site-header" aria-label="Flowbet">
-        <img
-          class="brand-logo"
-          src="https://res.cloudinary.com/dm9mnc97u/image/upload/v1780621580/1777861021_logo_muajlz.png"
-          alt="Flowbet"
-          width="220"
-          height="62"
-        >
-      </header>
+    <main class="app-shell">
+      <section class="presell-card" aria-labelledby="pageTitle">
+        <header class="hero-header">
+          <img
+            class="brand-logo"
+            src="https://res.cloudinary.com/dm9mnc97u/image/upload/v1780621580/1777861021_logo_muajlz.png"
+            alt="Flowbet"
+            width="220"
+            height="62"
+          >
+          <p class="eyebrow">Roleta promocional especial</p>
+        </header>
 
-      <section class="promo-stage" aria-labelledby="promo-title">
-        <p class="eyebrow">Promocao especial</p>
-        <h1 id="promo-title">Gire a roleta da Flowbet</h1>
-        <p class="support-copy">Tente liberar seus giros gratis em duas rodadas promocionais.</p>
-
-        <div class="wheel-wrap" aria-live="polite">
-          <div class="wheel-pointer" aria-hidden="true"></div>
-          <div class="wheel" id="wheel">
-            <span class="wheel-item item-a">10</span>
-            <span class="wheel-item item-b">25</span>
-            <span class="wheel-item item-c">50</span>
-            <span class="wheel-item item-d">5</span>
-            <img
-              class="wheel-icon"
-              src="https://res.cloudinary.com/dm9mnc97u/image/upload/v1780623882/Design_sem_nome_5_ngzv4w.png"
-              alt=""
-              width="88"
-              height="88"
-            >
-          </div>
+        <div class="hero-copy">
+          <h1 id="pageTitle">Gire a roleta e veja sua recompensa</h1>
+          <p>Você tem 2 tentativas para liberar giros grátis.</p>
         </div>
 
-        <p class="status-message" id="statusMessage">Toque para comecar.</p>
-        <button class="primary-button" id="spinButton" type="button">Girar agora</button>
+        <section class="roulette-section" aria-label="Roleta promocional">
+          <div class="wheel-frame">
+            <div class="wheel-pointer" aria-hidden="true"></div>
+            <div class="wheel-glow" aria-hidden="true"></div>
+            <div class="wheel" id="wheel">
+              <div class="slice-label slice-1">10<br>GIROS</div>
+              <div class="slice-label slice-2">20<br>GIROS</div>
+              <div class="slice-label slice-3">QUASE<br>LÁ</div>
+              <div class="slice-label slice-4">RODADA<br>EXTRA</div>
+              <div class="slice-label slice-5">30<br>GIROS</div>
+              <div class="slice-label slice-6">TENTE<br>DE NOVO</div>
+              <div class="slice-label slice-7">50<br>GIROS</div>
+              <div class="slice-label slice-8">BÔNUS<br>FLOW</div>
+            </div>
+
+            <button class="spin-button" id="spinButton" type="button" aria-label="Girar roleta">
+              <img
+                src="https://res.cloudinary.com/dm9mnc97u/image/upload/v1780623882/Design_sem_nome_5_ngzv4w.png"
+                alt=""
+                width="72"
+                height="72"
+              >
+              <span>GIRAR</span>
+            </button>
+          </div>
+
+          <p class="attempts" id="attemptsText">Tentativas disponíveis: 2</p>
+          <p class="result-message" id="resultMessage" aria-live="polite">Toque no centro da roleta para começar.</p>
+        </section>
+
+        <footer class="legal-footer">
+          <p>18+ | Jogue com responsabilidade.</p>
+          <p>Promoção sujeita às regras da plataforma.</p>
+        </footer>
       </section>
     </main>
 
-    <div class="result-modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden>
+    <div class="reward-modal" id="rewardModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+      <canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
       <div class="modal-panel">
-        <p class="eyebrow">Premio liberado</p>
-        <h2 id="resultTitle">50 giros gratis</h2>
-        <p>Entre no Telegram para resgatar sua promocao da Flowbet.</p>
-        <a class="primary-button" id="telegramCta" href="https://t.me/seu-link-aqui" rel="noopener" target="_blank">
-          Abrir Telegram
+        <img
+          class="modal-logo"
+          src="https://res.cloudinary.com/dm9mnc97u/image/upload/v1780621580/1777861021_logo_muajlz.png"
+          alt="Flowbet"
+          width="190"
+          height="54"
+        >
+        <h2 id="modalTitle">PARABÉNS!</h2>
+        <p class="reward-title">VOCÊ LIBEROU 50 GIROS GRÁTIS</p>
+        <p class="reward-copy">Entre no grupo oficial para receber o passo a passo de ativação da sua recompensa.</p>
+
+        <div class="timer-block" aria-live="polite">
+          <span>Oferta disponível por:</span>
+          <strong id="offerTimer">04:59</strong>
+        </div>
+
+        <a class="cta-button" id="telegramCta" href="https://t.me/seu-link-aqui" rel="noopener" target="_blank">
+          ENTRAR NO GRUPO E RESGATAR
         </a>
+
+        <p class="modal-legal">18+ | Jogue com responsabilidade. Promoção sujeita às regras da plataforma.</p>
       </div>
     </div>
 
