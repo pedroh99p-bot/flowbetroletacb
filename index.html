@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#071a3d">
+    <meta name="description" content="Roleta promocional Flowbet com experiencia mobile-first.">
+    <title>Flowbet | Roleta Promocional</title>
+
+    <!-- GTM: cole o script oficial do Google Tag Manager aqui. -->
+    <!-- Meta Pixel: cole o script oficial do Meta Pixel aqui. -->
+    <!-- TikTok Pixel: cole o script oficial do TikTok Pixel aqui. -->
+
+    <link rel="preconnect" href="https://res.cloudinary.com">
+    <link rel="stylesheet" href="./assets/css/styles.css">
+  </head>
+  <body>
+    <!-- GTM noscript: cole o iframe oficial do Google Tag Manager aqui. -->
+    <main class="page-shell">
+      <header class="site-header" aria-label="Flowbet">
+        <img
+          class="brand-logo"
+          src="https://res.cloudinary.com/dm9mnc97u/image/upload/v1780621580/1777861021_logo_muajlz.png"
+          alt="Flowbet"
+          width="220"
+          height="62"
+        >
+      </header>
+
+      <section class="promo-stage" aria-labelledby="promo-title">
+        <p class="eyebrow">Promocao especial</p>
+        <h1 id="promo-title">Gire a roleta da Flowbet</h1>
+        <p class="support-copy">Tente liberar seus giros gratis em duas rodadas promocionais.</p>
+
+        <div class="wheel-wrap" aria-live="polite">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <div class="wheel" id="wheel">
+            <span class="wheel-item item-a">10</span>
+            <span class="wheel-item item-b">25</span>
+            <span class="wheel-item item-c">50</span>
+            <span class="wheel-item item-d">5</span>
+            <img
+              class="wheel-icon"
+              src="https://res.cloudinary.com/dm9mnc97u/image/upload/v1780623882/Design_sem_nome_5_ngzv4w.png"
+              alt=""
+              width="88"
+              height="88"
+            >
+          </div>
+        </div>
+
+        <p class="status-message" id="statusMessage">Toque para comecar.</p>
+        <button class="primary-button" id="spinButton" type="button">Girar agora</button>
+      </section>
+    </main>
+
+    <div class="result-modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden>
+      <div class="modal-panel">
+        <p class="eyebrow">Premio liberado</p>
+        <h2 id="resultTitle">50 giros gratis</h2>
+        <p>Entre no Telegram para resgatar sua promocao da Flowbet.</p>
+        <a class="primary-button" id="telegramCta" href="https://t.me/seu-link-aqui" rel="noopener" target="_blank">
+          Abrir Telegram
+        </a>
+      </div>
+    </div>
+
+    <script src="./assets/js/main.js" defer></script>
+  </body>
+</html>
