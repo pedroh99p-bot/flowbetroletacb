@@ -13,6 +13,7 @@ const GTM_ID = CONFIG.GTM_ID;
 const META_PIXEL_ID = CONFIG.META_PIXEL_ID;
 const TIKTOK_PIXEL_ID = CONFIG.TIKTOK_PIXEL_ID;
 const USE_AUDIO_FILES = CONFIG.USE_AUDIO_FILES;
+const USE_BEEP_SPIN = true;
 
 const FIRST_SPIN_DURATION = 4200;
 const SECOND_SPIN_DURATION = 5200;
@@ -192,6 +193,10 @@ function getSpinEnvelope(progress) {
       volume: lerp(SPIN_START_VOLUME, SPIN_MID_VOLUME, phase),
       frequency: lerp(126, 178, phase),
       gain: lerp(0.02, 0.045, phase),
+      tickInterval: lerp(150, 78, phase),
+      tickFrequency: lerp(460, 930, phase),
+      tickDuration: lerp(0.032, 0.044, phase),
+      tickVolume: lerp(0.018, 0.04, phase),
     };
   }
 
@@ -202,6 +207,10 @@ function getSpinEnvelope(progress) {
       volume: lerp(SPIN_MID_VOLUME, 0.17, phase),
       frequency: lerp(178, 152, phase),
       gain: lerp(0.045, 0.03, phase),
+      tickInterval: lerp(78, 108, phase),
+      tickFrequency: lerp(930, 720, phase),
+      tickDuration: lerp(0.044, 0.038, phase),
+      tickVolume: lerp(0.04, 0.032, phase),
     };
   }
 
@@ -211,6 +220,10 @@ function getSpinEnvelope(progress) {
     volume: lerp(0.17, SPIN_END_VOLUME, phase),
     frequency: lerp(152, 96, phase),
     gain: lerp(0.03, 0.01, phase),
+    tickInterval: lerp(108, 210, phase),
+    tickFrequency: lerp(720, 320, phase),
+    tickDuration: lerp(0.038, 0.024, phase),
+    tickVolume: lerp(0.032, 0.014, phase),
   };
 }
 
@@ -310,15 +323,24 @@ function cleanupSpinController() {
   audioState.spinController = null;
 }
 
+function playSpinTick(envelope) {
+  playTone(
+    envelope.tickFrequency,
+    envelope.tickDuration,
+    "triangle",
+    envelope.tickVolume,
+    0
+  );
+}
+
 function updateSyntheticSpinEnvelope(controller) {
-  const progress = clamp((performance.now() - controller.startTime) / controller.durationMs, 0, 1);
+  const now = performance.now();
+  const progress = clamp((now - controller.startTime) / controller.durationMs, 0, 1);
   const envelope = getSpinEnvelope(progress);
 
-  try {
-    controller.oscillator.frequency.setValueAtTime(envelope.frequency, controller.context.currentTime);
-    controller.gain.gain.setValueAtTime(envelope.gain, controller.context.currentTime);
-  } catch (error) {
-    warnAudioOnce("spin-synth-update", "falha ao atualizar o fallback sintetico do giro.");
+  if (now >= controller.nextTickAt) {
+    playSpinTick(envelope);
+    controller.nextTickAt = now + envelope.tickInterval;
   }
 
   if (progress < 1 && audioState.spinController === controller) {
@@ -343,28 +365,19 @@ function updateFileSpinEnvelope(controller) {
 }
 
 function startSyntheticSpinSound(durationMs) {
-  const context = getAudioContext();
-
-  if (!context) {
+  if (!getAudioContext()) {
     return;
   }
 
-  const oscillator = context.createOscillator();
-  const gain = context.createGain();
-  oscillator.type = "sawtooth";
-  oscillator.frequency.setValueAtTime(126, context.currentTime);
-  gain.gain.setValueAtTime(0.001, context.currentTime);
-  oscillator.connect(gain);
-  gain.connect(context.destination);
-  oscillator.start();
+  const startedAt = performance.now();
+  const initialEnvelope = getSpinEnvelope(0);
+  playSpinTick(initialEnvelope);
 
   const controller = {
     kind: "synthetic",
-    context,
-    oscillator,
-    gain,
-    startTime: performance.now(),
+    startTime: startedAt,
     durationMs,
+    nextTickAt: startedAt + initialEnvelope.tickInterval,
     rafId: 0,
   };
 
@@ -412,7 +425,7 @@ function startFileSpinSound(durationMs) {
 function startSpinSound(durationMs) {
   stopSpinSoundWithFade(0);
 
-  if (shouldUseAudioFiles() && audioState.availability.spin) {
+  if (!USE_BEEP_SPIN && shouldUseAudioFiles() && audioState.availability.spin) {
     startFileSpinSound(durationMs);
     return;
   }
@@ -457,18 +470,7 @@ function stopSpinSoundWithFade(fadeMs = SPIN_FADE_MS) {
   }
 
   if (controller.kind === "synthetic") {
-    try {
-      const now = controller.context.currentTime;
-      controller.gain.gain.cancelScheduledValues(now);
-      controller.gain.gain.setValueAtTime(controller.gain.gain.value || 0.01, now);
-      controller.gain.gain.exponentialRampToValueAtTime(0.001, now + fadeMs / 1000);
-      controller.oscillator.frequency.cancelScheduledValues(now);
-      controller.oscillator.frequency.setValueAtTime(controller.oscillator.frequency.value || 100, now);
-      controller.oscillator.frequency.exponentialRampToValueAtTime(82, now + fadeMs / 1000);
-      controller.oscillator.stop(now + fadeMs / 1000 + 0.02);
-    } catch (error) {
-      warnAudioOnce("spin-stop", "falha ao encerrar o fallback sintetico do giro.");
-    }
+    return;
   }
 }
 
