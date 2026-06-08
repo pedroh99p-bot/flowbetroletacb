@@ -9,7 +9,6 @@ const CONFIG = {
 };
 
 const CTA_URL = CONFIG.CTA_URL || CONFIG.TELEGRAM_URL;
-const TELEGRAM_URL = CTA_URL;
 const GTM_ID = CONFIG.GTM_ID;
 const META_PIXEL_ID = CONFIG.META_PIXEL_ID;
 const TIKTOK_PIXEL_ID = CONFIG.TIKTOK_PIXEL_ID;
@@ -62,6 +61,12 @@ let timerId;
 let confettiFrame;
 
 registerCta.href = CTA_URL;
+
+function setWheelAngle(angle, durationMs) {
+  wheel.style.setProperty("--wheel-angle", `${angle}deg`);
+  wheel.style.setProperty("--wheel-counter-angle", `${-angle}deg`);
+  wheel.style.setProperty("--spin-duration", `${durationMs}ms`);
+}
 
 function trackEvent(eventName, params = {}) {
   window.dataLayer = window.dataLayer || [];
@@ -261,7 +266,7 @@ function playClickSound() {
     return;
   }
 
-  playTone(920, 0.05, "square", 0.03, 0);
+  playTone(920, 0.05, "square", 0.036, 0);
 }
 
 function playAlmostSound() {
@@ -272,9 +277,9 @@ function playAlmostSound() {
   [
     [520, 0.12, 0],
     [470, 0.14, 0.08],
-    [420, 0.16, 0.16],
+    [410, 0.18, 0.16],
   ].forEach(([frequency, duration, delay]) => {
-    playTone(frequency, duration, "triangle", 0.05, delay);
+    playTone(frequency, duration, "triangle", 0.055, delay);
   });
 }
 
@@ -286,10 +291,10 @@ function playWinSound() {
   [
     [440, 0.12, 0],
     [620, 0.12, 0.08],
-    [820, 0.14, 0.16],
-    [1080, 0.18, 0.24],
+    [820, 0.15, 0.16],
+    [1080, 0.2, 0.24],
   ].forEach(([frequency, duration, delay]) => {
-    playTone(frequency, duration, "triangle", 0.06, delay);
+    playTone(frequency, duration, "triangle", 0.072, delay);
   });
 }
 
@@ -548,10 +553,11 @@ function openRewardModal() {
   rewardModal.hidden = false;
   spinButton.disabled = false;
   spinButtonText.textContent = "RESGATAR";
-  setMessage("50 giros grátis liberados.", true);
+  setMessage("50 giros gratis liberados.", true);
   updateAttempts("Recompensa liberada");
   startTimer();
   startConfetti();
+
   if (isFirstOpen) {
     trackEvent("RewardShown", { round });
   }
@@ -565,7 +571,7 @@ function finishSpin() {
     attempts = 1;
     updateAttempts("Rodada final liberada");
     playAlmostSound();
-    setMessage("Quase! Você desbloqueou sua rodada final.");
+    setMessage("Quase! Voce desbloqueou sua rodada final.");
     spinButton.disabled = false;
     spinButtonText.textContent = "GIRAR NOVAMENTE";
     return;
@@ -616,8 +622,7 @@ function spinWheel() {
   trackEvent(round === 2 ? "SpinSecondClick" : "SpinFirstClick", { round });
 
   currentRotation += spin.rotationDelta;
-  wheel.style.transitionDuration = `${spin.durationMs}ms`;
-  wheel.style.transform = `rotate(${currentRotation}deg)`;
+  setWheelAngle(currentRotation, spin.durationMs);
   setMessage(spin.message);
 }
 
@@ -635,4 +640,5 @@ trackEvent("PageView", {
   tiktokPixelId: TIKTOK_PIXEL_ID,
 });
 primeAudioAvailability();
+setWheelAngle(0, FIRST_SPIN_DURATION);
 updateAttempts();
