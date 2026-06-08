@@ -15,13 +15,13 @@ Presell mobile-first e estática para uma experiência gamificada de roleta prom
 
 Os arquivos de áudio podem ser adicionados depois nos caminhos acima. O JavaScript já está preparado para tentar tocar os sons sem quebrar a página caso os arquivos ainda não existam.
 
-## Link do Telegram
+## Link de cadastro
 
 Troque o link do CTA final em `index.html`, dentro do objeto `CONFIG`:
 
 ```js
 window.CONFIG = {
-  TELEGRAM_URL: "https://t.me/seu-link-aqui",
+  CTA_URL: "https://flowbet.bet/register?ref=FNDBPY3M",
 };
 ```
 
@@ -35,12 +35,12 @@ Os IDs também podem ser preenchidos no `CONFIG`:
 
 ```js
 GTM_ID: "",
-META_PIXEL_ID: "",
+META_PIXEL_ID: "36368843496064161",
 TIKTOK_PIXEL_ID: "",
 USE_AUDIO_FILES: false,
 ```
 
-Eventos emitidos pelo JavaScript: `PageView`, `SpinFirstClick`, `SpinSecondClick`, `RewardShown` e `TelegramClick`.
+Eventos emitidos pelo JavaScript: `PageView`, `SpinFirstClick`, `SpinSecondClick`, `RewardShown`, `RegisterClick` e `TelegramClick` como compatibilidade legada.
 
 Por padrão, os efeitos sonoros usam Web Audio para evitar erros quando os `.mp3` ainda não existem. Para usar os arquivos reais em `/assets/audio`, adicione `click.mp3`, `spin.mp3` e `win.mp3` e altere `USE_AUDIO_FILES` para `true`.
 
@@ -63,4 +63,4 @@ npx serve .
 
 ## Implementação
 
-A página contém roleta com 8 fatias, duas rodadas scriptadas, parada em quase prêmio na primeira tentativa, liberação de 50 giros grátis na segunda, modal final com CTA para Telegram, timer vermelho e efeito leve de confetes sem bibliotecas externas.
+A página contém roleta com 8 fatias, duas rodadas scriptadas, parada em quase prêmio na primeira tentativa, liberação de 50 giros grátis na segunda, modal final com CTA para cadastro, timer vermelho e efeito leve de confetes sem bibliotecas externas.

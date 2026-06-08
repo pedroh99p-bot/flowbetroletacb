@@ -14,7 +14,19 @@
     <title>Flowbet | Roleta Promocional</title>
 
     <!-- GTM: cole o script oficial do Google Tag Manager aqui. -->
-    <!-- Meta Pixel: cole o script oficial do Meta Pixel aqui. -->
+    <!-- Meta Pixel -->
+    <script>
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,"script",
+      "https://connect.facebook.net/en_US/fbevents.js");
+      fbq("init", "36368843496064161");
+      fbq("track", "PageView");
+    </script>
     <!-- TikTok Pixel: cole o script oficial do TikTok Pixel aqui. -->
 
     <link rel="preconnect" href="https://res.cloudinary.com">
@@ -28,6 +40,15 @@
   </head>
   <body>
     <!-- GTM noscript: cole o iframe oficial do Google Tag Manager aqui. -->
+    <noscript>
+      <img
+        height="1"
+        width="1"
+        style="display:none"
+        src="https://www.facebook.com/tr?id=36368843496064161&ev=PageView&noscript=1"
+        alt=""
+      >
+    </noscript>
     <main class="app-shell">
       <section class="presell-shell" aria-labelledby="pageTitle">
         <header class="hero-header">
@@ -97,15 +118,15 @@
         >
         <h2 id="modalTitle">PARABÉNS!</h2>
         <p class="reward-title">50 GIROS GRÁTIS LIBERADOS</p>
-        <p class="reward-copy">Entre no grupo oficial para receber o passo a passo de ativação.</p>
+        <p class="reward-copy">Cadastre-se e faça um depósito mínimo de R$20 para ativar as rodadas grátis extras.</p>
 
         <div class="timer-block" aria-live="polite">
           <span>Oferta disponível por:</span>
           <strong id="offerTimer">04:59</strong>
         </div>
 
-        <a class="cta-button" id="telegramCta" href="https://t.me/seu-link-aqui" rel="noopener" target="_blank">
-          ENTRAR NO GRUPO E RESGATAR
+        <a class="cta-button" id="registerCta" href="https://flowbet.bet/register?ref=FNDBPY3M" rel="noopener" target="_blank">
+          CADASTRE-SE PARA RESGATAR
         </a>
 
         <p class="modal-legal">18+ | Jogue com responsabilidade. Promoção sujeita às regras da plataforma.</p>
@@ -114,9 +135,10 @@
 
     <script>
       window.CONFIG = {
-        TELEGRAM_URL: "https://t.me/seu-link-aqui",
+        CTA_URL: "https://flowbet.bet/register?ref=FNDBPY3M",
+        TELEGRAM_URL: "https://flowbet.bet/register?ref=FNDBPY3M",
         GTM_ID: "",
-        META_PIXEL_ID: "",
+        META_PIXEL_ID: "36368843496064161",
         TIKTOK_PIXEL_ID: "",
         USE_AUDIO_FILES: false,
       };

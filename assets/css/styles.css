@@ -56,14 +56,14 @@ body::after {
 
 body::before {
   z-index: -2;
-  background: url("https://res.cloudinary.com/dm9mnc97u/image/upload/v1780622089/Design_sem_nome_4_q0gkm6.webp") center / cover no-repeat;
+  background: url("https://res.cloudinary.com/dm9mnc97u/image/upload/v1780935218/Design_sem_nome_6_o7mier.png") center / cover no-repeat;
 }
 
 body::after {
   z-index: -1;
   background:
     radial-gradient(circle at 50% 34%, rgba(0, 183, 255, 0.22), transparent 34%),
-    linear-gradient(180deg, rgba(2, 8, 24, 0.78), rgba(0, 10, 30, 0.9));
+    linear-gradient(180deg, rgba(2, 8, 24, 0.7), rgba(0, 10, 30, 0.84));
 }
 
 button,
@@ -94,7 +94,7 @@ button {
   padding: 10px 10px 8px;
   border: 1px solid rgba(101, 231, 255, 0.13);
   border-radius: 10px;
-  background: linear-gradient(180deg, rgba(3, 16, 45, 0.2), rgba(2, 8, 24, 0.1));
+  background: linear-gradient(180deg, rgba(3, 16, 45, 0.14), rgba(2, 8, 24, 0.06));
   box-shadow: 0 18px 58px rgba(0, 0, 0, 0.24);
   backdrop-filter: blur(3px);
   text-align: center;
@@ -170,11 +170,26 @@ h1 {
   max-width: 100%;
   aspect-ratio: 1;
   place-items: center;
-  margin: 7px auto 10px;
+  margin: 7px auto 18px;
+  isolation: isolate;
+}
+
+.wheel-frame::before {
+  position: absolute;
+  inset: -12%;
+  z-index: 0;
+  border-radius: 50%;
+  background:
+    linear-gradient(180deg, rgba(2, 8, 24, 0.1), rgba(2, 8, 24, 0.34)),
+    url("https://res.cloudinary.com/dm9mnc97u/image/upload/v1780935218/Design_sem_nome_6_o7mier.png") center / cover no-repeat;
+  box-shadow: inset 0 0 70px rgba(2, 8, 24, 0.72), 0 0 42px rgba(0, 183, 255, 0.18);
+  opacity: 0.48;
+  content: "";
 }
 
 .wheel-halo {
   position: absolute;
+  z-index: 1;
   inset: 5%;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(0, 183, 255, 0.2), transparent 58%);
@@ -196,6 +211,7 @@ h1 {
 
 .wheel {
   position: relative;
+  z-index: 2;
   width: 100%;
   height: 100%;
   overflow: hidden;

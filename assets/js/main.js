@@ -1,13 +1,15 @@
 const CONFIG = {
-  TELEGRAM_URL: "https://t.me/seu-link-aqui",
+  CTA_URL: "https://flowbet.bet/register?ref=FNDBPY3M",
+  TELEGRAM_URL: "https://flowbet.bet/register?ref=FNDBPY3M",
   GTM_ID: "",
-  META_PIXEL_ID: "",
+  META_PIXEL_ID: "36368843496064161",
   TIKTOK_PIXEL_ID: "",
   USE_AUDIO_FILES: false,
   ...(window.CONFIG || {}),
 };
 
-const TELEGRAM_URL = CONFIG.TELEGRAM_URL;
+const CTA_URL = CONFIG.CTA_URL || CONFIG.TELEGRAM_URL;
+const TELEGRAM_URL = CTA_URL;
 const GTM_ID = CONFIG.GTM_ID;
 const META_PIXEL_ID = CONFIG.META_PIXEL_ID;
 const TIKTOK_PIXEL_ID = CONFIG.TIKTOK_PIXEL_ID;
@@ -23,7 +25,7 @@ const resultMessage = document.querySelector("#resultMessage");
 const rewardModal = document.querySelector("#rewardModal");
 const offerTimer = document.querySelector("#offerTimer");
 const confettiCanvas = document.querySelector("#confettiCanvas");
-const telegramCta = document.querySelector("#telegramCta");
+const registerCta = document.querySelector("#registerCta");
 
 const AUDIO_PATHS = {
   click: "/assets/audio/click.mp3",
@@ -54,7 +56,7 @@ let spinTone;
 if (sounds.spin) {
   sounds.spin.loop = true;
 }
-telegramCta.href = TELEGRAM_URL;
+registerCta.href = CTA_URL;
 
 function trackEvent(eventName, params = {}) {
   window.dataLayer = window.dataLayer || [];
@@ -325,8 +327,9 @@ function spinWheel() {
   setMessage(isFinalRound ? "Girando para revelar sua recompensa..." : "Girando...");
 }
 
-telegramCta.addEventListener("click", () => {
-  trackEvent("TelegramClick", { url: TELEGRAM_URL });
+registerCta.addEventListener("click", () => {
+  trackEvent("RegisterClick", { url: CTA_URL });
+  trackEvent("TelegramClick", { url: CTA_URL, legacy: true });
 });
 
 spinButton.addEventListener("click", spinWheel);
