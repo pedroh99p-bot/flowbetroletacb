@@ -43,7 +43,13 @@ body {
   overscroll-behavior: none;
   color: var(--white);
   font-family: var(--font-body);
-  background: var(--bg-deep);
+  background-color: var(--bg-deep);
+  background-image:
+    linear-gradient(180deg, rgba(2, 8, 28, 0.24), rgba(2, 8, 28, 0.38)),
+    url("https://res.cloudinary.com/dm9mnc97u/image/upload/v1780935218/Design_sem_nome_6_o7mier.png");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
   touch-action: manipulation;
 }
 
@@ -56,17 +62,14 @@ body::after {
 }
 
 body::before {
-  z-index: -2;
-  background:
-    url("https://res.cloudinary.com/dm9mnc97u/image/upload/v1780935218/Design_sem_nome_6_o7mier.png") center center / cover no-repeat fixed;
-  filter: saturate(1.05) brightness(1.04);
+  display: none;
 }
 
 body::after {
   z-index: -1;
   background:
-    radial-gradient(circle at 50% 38%, rgba(0, 183, 255, 0.12), transparent 34%),
-    linear-gradient(180deg, rgba(1, 6, 19, 0.3), rgba(0, 12, 34, 0.55));
+    radial-gradient(circle at 50% 38%, rgba(0, 183, 255, 0.08), transparent 34%),
+    linear-gradient(180deg, rgba(1, 6, 19, 0.08), rgba(0, 12, 34, 0.18));
 }
 
 button,
@@ -97,8 +100,9 @@ button {
   padding: 10px 10px 8px;
   border: 1px solid rgba(101, 231, 255, 0.16);
   border-radius: 10px;
-  background: linear-gradient(180deg, rgba(3, 16, 45, 0.12), rgba(2, 8, 24, 0.02));
-  box-shadow: 0 18px 58px rgba(0, 0, 0, 0.18);
+  background: linear-gradient(180deg, rgba(5, 18, 48, 0.34), rgba(3, 10, 30, 0.14));
+  box-shadow: 0 18px 58px rgba(0, 0, 0, 0.14), 0 0 32px rgba(0, 180, 255, 0.12);
+  backdrop-filter: blur(3px);
   text-align: center;
 }
 
@@ -170,6 +174,8 @@ h1 {
   display: grid;
   width: 100%;
   justify-items: center;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .offer-strip {
@@ -181,7 +187,7 @@ h1 {
   border-radius: 999px;
   padding: 7px 14px;
   color: #eafff4;
-  background: rgba(6, 24, 58, 0.54);
+  background: rgba(6, 24, 58, 0.34);
   box-shadow: 0 0 18px rgba(53, 255, 135, 0.18), inset 0 0 12px rgba(53, 255, 135, 0.08);
   font-size: clamp(0.72rem, 2.7vw, 0.85rem);
   font-weight: 900;
@@ -205,8 +211,8 @@ h1 {
   z-index: 0;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 50% 50%, rgba(0, 183, 255, 0.14), transparent 58%),
-    radial-gradient(circle at 50% 50%, rgba(2, 8, 24, 0.08), rgba(2, 8, 24, 0.28));
+    radial-gradient(circle at 50% 50%, rgba(0, 183, 255, 0.12), transparent 58%),
+    radial-gradient(circle at 50% 50%, rgba(2, 8, 24, 0.02), rgba(2, 8, 24, 0.14));
   box-shadow:
     inset 0 0 50px rgba(2, 8, 24, 0.24),
     0 0 42px rgba(0, 183, 255, 0.16);
@@ -247,14 +253,14 @@ h1 {
     radial-gradient(circle, transparent 0 24%, rgba(255, 255, 255, 0.1) 24.3% 25%, transparent 25.4%),
     conic-gradient(
       from -22.5deg,
-      #072554 0deg 45deg,
+      #bf202e 0deg 45deg,
       #0c3e92 45deg 90deg,
-      #075a58 90deg 135deg,
-      #0585cf 135deg 180deg,
-      #06183a 180deg 225deg,
-      #ffd447 225deg 270deg,
-      #0b2e73 270deg 315deg,
-      #00b7ff 315deg 360deg
+      #0fa05f 90deg 135deg,
+      #a81727 135deg 180deg,
+      #ffd447 180deg 225deg,
+      #0b2e73 225deg 270deg,
+      #7e1725 270deg 315deg,
+      #00d6ff 315deg 360deg
     );
   box-shadow:
     inset 0 0 0 4px rgba(234, 247, 255, 0.12),
@@ -351,6 +357,16 @@ h1 {
   text-shadow: 0 0 8px rgba(101, 231, 255, 0.72), 0 2px 7px rgba(0, 0, 0, 0.72);
 }
 
+.slice-label.is-danger {
+  color: #fff4f5;
+  text-shadow: 0 0 8px rgba(255, 45, 45, 0.58), 0 2px 7px rgba(0, 0, 0, 0.72);
+}
+
+.slice-label.is-gold {
+  color: #fff7ce;
+  text-shadow: 0 0 8px rgba(255, 212, 71, 0.54), 0 2px 7px rgba(0, 0, 0, 0.72);
+}
+
 .spin-button {
   position: absolute;
   z-index: 4;
@@ -434,8 +450,8 @@ h1 {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(1, 6, 19, 0.64);
-  backdrop-filter: blur(9px);
+  background: rgba(1, 6, 19, 0.28);
+  backdrop-filter: blur(4px);
 }
 
 .promo-modal[hidden] {
@@ -461,9 +477,10 @@ h1 {
   border-radius: 12px;
   padding: 19px 16px 16px;
   background:
-    radial-gradient(circle at 50% 0%, rgba(0, 183, 255, 0.22), transparent 42%),
-    linear-gradient(180deg, rgba(6, 24, 58, 0.88), rgba(1, 6, 19, 0.93));
-  box-shadow: 0 0 42px rgba(0, 183, 255, 0.35), 0 22px 72px rgba(0, 0, 0, 0.56);
+    radial-gradient(circle at 50% 0%, rgba(0, 183, 255, 0.16), transparent 42%),
+    linear-gradient(180deg, rgba(6, 24, 58, 0.68), rgba(1, 6, 19, 0.76));
+  box-shadow: 0 0 42px rgba(0, 183, 255, 0.28), 0 22px 72px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(5px);
   text-align: center;
 }
 
@@ -493,7 +510,7 @@ h1 {
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 50%;
   color: var(--ice);
-  background: rgba(1, 6, 19, 0.45);
+  background: rgba(1, 6, 19, 0.32);
   cursor: pointer;
 }
 
@@ -576,7 +593,7 @@ h1 {
   border-radius: 8px;
   padding: 7px 9px;
   color: var(--ice);
-  background: rgba(1, 6, 19, 0.23);
+  background: rgba(1, 6, 19, 0.14);
   font-size: clamp(0.74rem, 2.8vw, 0.84rem);
   font-weight: 800;
   line-height: 1.24;
@@ -615,7 +632,7 @@ h1 {
   border: 1px solid rgba(255, 45, 45, 0.42);
   border-radius: 8px;
   padding: 8px 14px 9px;
-  background: rgba(255, 45, 45, 0.08);
+  background: rgba(255, 45, 45, 0.12);
   box-shadow: 0 0 18px rgba(255, 45, 45, 0.14), inset 0 0 12px rgba(255, 45, 45, 0.08);
 }
 
