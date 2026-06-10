@@ -13,17 +13,56 @@ const GTM_ID = CONFIG.GTM_ID;
 const META_PIXEL_ID = CONFIG.META_PIXEL_ID;
 const TIKTOK_PIXEL_ID = CONFIG.TIKTOK_PIXEL_ID;
 const USE_AUDIO_FILES = CONFIG.USE_AUDIO_FILES;
-const USE_BEEP_SPIN = true;
 
-const FIRST_SPIN_DURATION = 4200;
-const SECOND_SPIN_DURATION = 5200;
+const TOTAL_SPINS = 3;
+const SEGMENT_COUNT = 8;
+const SEGMENT_ANGLE = 360 / SEGMENT_COUNT;
 const SPIN_FADE_MS = 220;
-const SPIN_START_RATE = 1.22;
-const SPIN_MID_RATE = 1.0;
-const SPIN_END_RATE = 0.72;
-const SPIN_START_VOLUME = 0.08;
-const SPIN_MID_VOLUME = 0.2;
-const SPIN_END_VOLUME = 0.06;
+const SPIN_START_RATE = 1.18;
+const SPIN_END_RATE = 0.74;
+const SPIN_MID_VOLUME = 0.18;
+
+const SPIN_SEQUENCE = [
+  {
+    result: "loss",
+    targetSegment: 4,
+    durationMs: 4300,
+    fullTurns: 6,
+    event: "SpinFirstClick",
+    startMessage: "Girando para revelar sua chance...",
+    buttonText: "GIRANDO",
+    feedbackTitle: "QUASE LA!",
+    feedbackText: "Voce ainda tem 2 giros disponiveis para tentar desbloquear sua oferta.",
+    feedbackCta: "GIRAR NOVAMENTE",
+    afterMessage: "Quase! Voce ainda tem 2 giros disponiveis.",
+    attemptsLabel: "2 giros disponiveis",
+  },
+  {
+    result: "loss",
+    targetSegment: 7,
+    durationMs: 5200,
+    fullTurns: 7,
+    event: "SpinSecondClick",
+    startMessage: "Foi por pouco. Preparando o proximo resultado...",
+    buttonText: "GIRANDO",
+    feedbackTitle: "FOI POR POUCO!",
+    feedbackText: "Ultimo giro disponivel. Continue para tentar liberar sua oferta especial.",
+    feedbackCta: "FAZER ULTIMO GIRO",
+    afterMessage: "Foi por pouco! Ultimo giro disponivel.",
+    attemptsLabel: "1 giro disponivel",
+  },
+  {
+    result: "bonus",
+    targetSegment: 0,
+    durationMs: 6100,
+    fullTurns: 7,
+    event: "SpinThirdClick",
+    startMessage: "Ultimo giro em andamento...",
+    buttonText: "GIRANDO",
+    afterMessage: "Oferta desbloqueada! Ative R$200 em saldo bonus com deposito de R$20.",
+    attemptsLabel: "Oferta desbloqueada",
+  },
+];
 
 window.CONFIG = CONFIG;
 
@@ -32,16 +71,25 @@ const spinButton = document.querySelector("#spinButton");
 const spinButtonText = spinButton.querySelector(".spin-button-text");
 const attemptsText = document.querySelector("#attemptsText");
 const resultMessage = document.querySelector("#resultMessage");
+const introModal = document.querySelector("#introModal");
+const introClose = document.querySelector("#introClose");
+const introStart = document.querySelector("#introStart");
+const feedbackModal = document.querySelector("#feedbackModal");
+const feedbackTitle = document.querySelector("#feedbackTitle");
+const feedbackText = document.querySelector("#feedbackText");
+const feedbackCta = document.querySelector("#feedbackCta");
 const rewardModal = document.querySelector("#rewardModal");
 const offerTimer = document.querySelector("#offerTimer");
 const confettiCanvas = document.querySelector("#confettiCanvas");
 const registerCta = document.querySelector("#registerCta");
 
 const AUDIO_PATHS = {
-  click: "/assets/audio/click.mp3",
-  spin: "/assets/audio/spin.mp3",
-  almost: "/assets/audio/almost.mp3",
-  win: "/assets/audio/win.mp3",
+  click: "assets/audio/click.mp3",
+  tick: "assets/audio/tick.mp3",
+  spin: "assets/audio/spin.mp3",
+  almost: "assets/audio/almost.mp3",
+  win: "assets/audio/win.mp3",
+  popup: "assets/audio/popup.mp3",
 };
 
 const audioState = {
@@ -51,10 +99,10 @@ const audioState = {
   warned: new Set(),
   sounds: {},
   spinController: null,
+  unlocked: false,
 };
 
-let round = 0;
-let attempts = 2;
+let spinsUsed = 0;
 let currentRotation = 0;
 let isSpinning = false;
 let rewardUnlocked = false;
@@ -63,10 +111,35 @@ let confettiFrame;
 
 registerCta.href = CTA_URL;
 
-function setWheelAngle(angle, durationMs) {
+function normalizeAngle(angle) {
+  return ((angle % 360) + 360) % 360;
+}
+
+function lerp(start, end, amount) {
+  return start + (end - start) * amount;
+}
+
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function easeInOutCubic(value) {
+  return value < 0.5
+    ? 4 * value * value * value
+    : 1 - Math.pow(-2 * value + 2, 3) / 2;
+}
+
+function setWheelAngle(angle) {
   wheel.style.setProperty("--wheel-angle", `${angle}deg`);
   wheel.style.setProperty("--wheel-counter-angle", `${-angle}deg`);
-  wheel.style.setProperty("--spin-duration", `${durationMs}ms`);
+}
+
+function getTargetRotation(segmentIndex, fullTurns) {
+  const targetModulo = normalizeAngle(-segmentIndex * SEGMENT_ANGLE);
+  const currentModulo = normalizeAngle(currentRotation);
+  const deltaModulo = normalizeAngle(targetModulo - currentModulo);
+
+  return currentRotation + fullTurns * 360 + deltaModulo;
 }
 
 function trackEvent(eventName, params = {}) {
@@ -158,6 +231,15 @@ function getAudioContext() {
   return audioState.context;
 }
 
+function unlockAudio() {
+  audioState.unlocked = true;
+  getAudioContext();
+
+  Object.values(audioState.sounds).forEach((sound) => {
+    sound.load();
+  });
+}
+
 function getFileSound(name) {
   if (!shouldUseAudioFiles() || !audioState.availability[name]) {
     return null;
@@ -177,57 +259,7 @@ function getFileSound(name) {
   return audioState.sounds[name];
 }
 
-function lerp(start, end, amount) {
-  return start + (end - start) * amount;
-}
-
-function clamp(value, min, max) {
-  return Math.min(Math.max(value, min), max);
-}
-
-function getSpinEnvelope(progress) {
-  if (progress < 0.18) {
-    const phase = progress / 0.18;
-    return {
-      rate: lerp(SPIN_START_RATE, 1.08, phase),
-      volume: lerp(SPIN_START_VOLUME, SPIN_MID_VOLUME, phase),
-      frequency: lerp(126, 178, phase),
-      gain: lerp(0.02, 0.045, phase),
-      tickInterval: lerp(150, 78, phase),
-      tickFrequency: lerp(460, 930, phase),
-      tickDuration: lerp(0.032, 0.044, phase),
-      tickVolume: lerp(0.018, 0.04, phase),
-    };
-  }
-
-  if (progress < 0.72) {
-    const phase = (progress - 0.18) / 0.54;
-    return {
-      rate: lerp(1.08, SPIN_MID_RATE, phase),
-      volume: lerp(SPIN_MID_VOLUME, 0.17, phase),
-      frequency: lerp(178, 152, phase),
-      gain: lerp(0.045, 0.03, phase),
-      tickInterval: lerp(78, 108, phase),
-      tickFrequency: lerp(930, 720, phase),
-      tickDuration: lerp(0.044, 0.038, phase),
-      tickVolume: lerp(0.04, 0.032, phase),
-    };
-  }
-
-  const phase = (progress - 0.72) / 0.28;
-  return {
-    rate: lerp(SPIN_MID_RATE, SPIN_END_RATE, phase),
-    volume: lerp(0.17, SPIN_END_VOLUME, phase),
-    frequency: lerp(152, 96, phase),
-    gain: lerp(0.03, 0.01, phase),
-    tickInterval: lerp(108, 210, phase),
-    tickFrequency: lerp(720, 320, phase),
-    tickDuration: lerp(0.038, 0.024, phase),
-    tickVolume: lerp(0.032, 0.014, phase),
-  };
-}
-
-function playTone(frequency, duration, type, volume, delay) {
+function playTone(frequency, duration, type, volume, delay = 0) {
   const context = getAudioContext();
 
   if (!context) {
@@ -247,7 +279,7 @@ function playTone(frequency, duration, type, volume, delay) {
   oscillator.stop(startAt + duration);
 }
 
-function playFileCue(name, volume) {
+function playFileCue(name, volume, playbackRate = 1) {
   const sound = getFileSound(name);
 
   if (!sound) {
@@ -255,11 +287,12 @@ function playFileCue(name, volume) {
   }
 
   try {
-    sound.pause();
-    sound.currentTime = 0;
-    sound.volume = volume;
-    sound.playbackRate = 1;
-    const playRequest = sound.play();
+    const cue = name === "tick" ? sound.cloneNode(true) : sound;
+    cue.pause();
+    cue.currentTime = 0;
+    cue.volume = volume;
+    cue.playbackRate = playbackRate;
+    const playRequest = cue.play();
 
     if (playRequest && typeof playRequest.catch === "function") {
       playRequest.catch(() => {
@@ -274,40 +307,90 @@ function playFileCue(name, volume) {
   }
 }
 
+function getSpinEnvelope(progress) {
+  if (progress < 0.22) {
+    const phase = progress / 0.22;
+    return {
+      tickFrequency: lerp(360, 920, phase),
+      tickDuration: lerp(0.028, 0.04, phase),
+      tickVolume: lerp(0.018, 0.04, phase),
+      rate: lerp(SPIN_START_RATE, 1.06, phase),
+      volume: lerp(0.04, SPIN_MID_VOLUME, phase),
+    };
+  }
+
+  if (progress < 0.74) {
+    const phase = (progress - 0.22) / 0.52;
+    return {
+      tickFrequency: lerp(920, 700, phase),
+      tickDuration: lerp(0.04, 0.034, phase),
+      tickVolume: lerp(0.04, 0.03, phase),
+      rate: lerp(1.06, 0.96, phase),
+      volume: lerp(SPIN_MID_VOLUME, 0.14, phase),
+    };
+  }
+
+  const phase = (progress - 0.74) / 0.26;
+  return {
+    tickFrequency: lerp(700, 300, phase),
+    tickDuration: lerp(0.034, 0.024, phase),
+    tickVolume: lerp(0.03, 0.014, phase),
+    rate: lerp(0.96, SPIN_END_RATE, phase),
+    volume: lerp(0.14, 0.03, phase),
+  };
+}
+
 function playClickSound() {
-  if (playFileCue("click", 0.42)) {
+  if (playFileCue("click", 0.36)) {
     return;
   }
 
-  playTone(920, 0.05, "square", 0.036, 0);
+  playTone(920, 0.045, "square", 0.032);
+}
+
+function playPopupSound() {
+  if (playFileCue("popup", 0.34)) {
+    return;
+  }
+
+  playTone(660, 0.05, "triangle", 0.026);
+  playTone(940, 0.08, "triangle", 0.026, 0.035);
+}
+
+function playSegmentTick(envelope) {
+  if (playFileCue("tick", clamp(envelope.tickVolume * 1.9, 0.03, 0.08), clamp(envelope.rate, 0.78, 1.2))) {
+    return;
+  }
+
+  playTone(envelope.tickFrequency, envelope.tickDuration, "triangle", envelope.tickVolume);
 }
 
 function playAlmostSound() {
-  if (playFileCue("almost", 0.55)) {
+  if (playFileCue("almost", 0.48)) {
     return;
   }
 
   [
-    [520, 0.12, 0],
-    [470, 0.14, 0.08],
-    [410, 0.18, 0.16],
+    [520, 0.11, 0],
+    [460, 0.13, 0.08],
+    [390, 0.16, 0.17],
   ].forEach(([frequency, duration, delay]) => {
-    playTone(frequency, duration, "triangle", 0.055, delay);
+    playTone(frequency, duration, "triangle", 0.05, delay);
   });
 }
 
 function playWinSound() {
-  if (playFileCue("win", 0.68)) {
+  if (playFileCue("win", 0.62)) {
     return;
   }
 
   [
-    [440, 0.12, 0],
+    [440, 0.11, 0],
     [620, 0.12, 0.08],
-    [820, 0.15, 0.16],
+    [820, 0.14, 0.16],
     [1080, 0.2, 0.24],
   ].forEach(([frequency, duration, delay]) => {
-    playTone(frequency, duration, "triangle", 0.072, delay);
+    playTone(frequency, duration, "triangle", 0.068, delay);
   });
 }
 
@@ -321,31 +404,6 @@ function cleanupSpinController() {
   }
 
   audioState.spinController = null;
-}
-
-function playSpinTick(envelope) {
-  playTone(
-    envelope.tickFrequency,
-    envelope.tickDuration,
-    "triangle",
-    envelope.tickVolume,
-    0
-  );
-}
-
-function updateSyntheticSpinEnvelope(controller) {
-  const now = performance.now();
-  const progress = clamp((now - controller.startTime) / controller.durationMs, 0, 1);
-  const envelope = getSpinEnvelope(progress);
-
-  if (now >= controller.nextTickAt) {
-    playSpinTick(envelope);
-    controller.nextTickAt = now + envelope.tickInterval;
-  }
-
-  if (progress < 1 && audioState.spinController === controller) {
-    controller.rafId = requestAnimationFrame(() => updateSyntheticSpinEnvelope(controller));
-  }
 }
 
 function updateFileSpinEnvelope(controller) {
@@ -364,32 +422,10 @@ function updateFileSpinEnvelope(controller) {
   }
 }
 
-function startSyntheticSpinSound(durationMs) {
-  if (!getAudioContext()) {
-    return;
-  }
-
-  const startedAt = performance.now();
-  const initialEnvelope = getSpinEnvelope(0);
-  playSpinTick(initialEnvelope);
-
-  const controller = {
-    kind: "synthetic",
-    startTime: startedAt,
-    durationMs,
-    nextTickAt: startedAt + initialEnvelope.tickInterval,
-    rafId: 0,
-  };
-
-  audioState.spinController = controller;
-  controller.rafId = requestAnimationFrame(() => updateSyntheticSpinEnvelope(controller));
-}
-
-function startFileSpinSound(durationMs) {
+function startSpinLoopSound(durationMs) {
   const spinSound = getFileSound("spin");
 
   if (!spinSound) {
-    startSyntheticSpinSound(durationMs);
     return;
   }
 
@@ -402,12 +438,11 @@ function startFileSpinSound(durationMs) {
 
     if (playRequest && typeof playRequest.catch === "function") {
       playRequest.catch(() => {
-        warnAudioOnce("spin-play", "nao foi possivel tocar spin.mp3, usando fallback sintetico.");
+        warnAudioOnce("spin-play", "nao foi possivel tocar spin.mp3.");
       });
     }
 
     const controller = {
-      kind: "file",
       audio: spinSound,
       startTime: performance.now(),
       durationMs,
@@ -417,20 +452,8 @@ function startFileSpinSound(durationMs) {
     audioState.spinController = controller;
     controller.rafId = requestAnimationFrame(() => updateFileSpinEnvelope(controller));
   } catch (error) {
-    warnAudioOnce("spin-play", "nao foi possivel tocar spin.mp3, usando fallback sintetico.");
-    startSyntheticSpinSound(durationMs);
+    warnAudioOnce("spin-play", "nao foi possivel tocar spin.mp3.");
   }
-}
-
-function startSpinSound(durationMs) {
-  stopSpinSoundWithFade(0);
-
-  if (!USE_BEEP_SPIN && shouldUseAudioFiles() && audioState.availability.spin) {
-    startFileSpinSound(durationMs);
-    return;
-  }
-
-  startSyntheticSpinSound(durationMs);
 }
 
 function stopSpinSoundWithFade(fadeMs = SPIN_FADE_MS) {
@@ -442,45 +465,67 @@ function stopSpinSoundWithFade(fadeMs = SPIN_FADE_MS) {
 
   cleanupSpinController();
 
-  if (controller.kind === "file") {
-    const startVolume = controller.audio.volume;
-    const startRate = controller.audio.playbackRate;
-    const startedAt = performance.now();
+  const startVolume = controller.audio.volume;
+  const startRate = controller.audio.playbackRate;
+  const startedAt = performance.now();
 
-    function fadeStep() {
-      const progress = clamp((performance.now() - startedAt) / fadeMs, 0, 1);
-      const nextVolume = lerp(startVolume, 0.001, progress);
-      const nextRate = lerp(startRate, SPIN_END_RATE, progress);
-      controller.audio.volume = nextVolume;
-      controller.audio.playbackRate = nextRate;
+  function fadeStep() {
+    const progress = clamp((performance.now() - startedAt) / fadeMs, 0, 1);
+    controller.audio.volume = lerp(startVolume, 0.001, progress);
+    controller.audio.playbackRate = lerp(startRate, SPIN_END_RATE, progress);
 
-      if (progress < 1) {
-        requestAnimationFrame(fadeStep);
-        return;
-      }
-
-      controller.audio.pause();
-      controller.audio.currentTime = 0;
-      controller.audio.volume = SPIN_MID_VOLUME;
-      controller.audio.playbackRate = 1;
+    if (progress < 1) {
+      requestAnimationFrame(fadeStep);
+      return;
     }
 
-    requestAnimationFrame(fadeStep);
-    return;
+    controller.audio.pause();
+    controller.audio.currentTime = 0;
+    controller.audio.volume = SPIN_MID_VOLUME;
+    controller.audio.playbackRate = 1;
   }
 
-  if (controller.kind === "synthetic") {
-    return;
-  }
+  requestAnimationFrame(fadeStep);
 }
 
 function updateAttempts(label) {
-  attemptsText.textContent = label || `Tentativas restantes: ${attempts}`;
+  const remaining = TOTAL_SPINS - spinsUsed;
+  attemptsText.textContent = label || `${remaining} ${remaining === 1 ? "giro disponivel" : "giros disponiveis"}`;
 }
 
 function setMessage(message, isWin = false) {
   resultMessage.textContent = message;
   resultMessage.classList.toggle("is-win", isWin);
+}
+
+function setSpinButtonState(label, disabled) {
+  spinButton.disabled = disabled;
+  spinButtonText.textContent = label;
+}
+
+function closeIntroModal() {
+  introModal.hidden = true;
+  unlockAudio();
+  playPopupSound();
+  setMessage("Toque no centro para girar sua primeira chance.");
+  trackEvent("IntroOfferClosed");
+}
+
+function closeFeedbackModal() {
+  feedbackModal.hidden = true;
+  playPopupSound();
+  setSpinButtonState(spinsUsed === 2 ? "ULTIMO GIRO" : "GIRAR NOVAMENTE", false);
+  setMessage(spinsUsed === 2 ? "Ultimo giro disponivel." : "Toque para girar novamente.");
+  spinButton.focus({ preventScroll: true });
+}
+
+function openFeedbackModal(spin) {
+  feedbackTitle.textContent = spin.feedbackTitle;
+  feedbackText.textContent = spin.feedbackText;
+  feedbackCta.textContent = spin.feedbackCta;
+  feedbackModal.hidden = false;
+  playPopupSound();
+  playAlmostSound();
 }
 
 function startTimer(durationInSeconds = 299) {
@@ -500,8 +545,8 @@ function startTimer(durationInSeconds = 299) {
 
 function startConfetti() {
   const context = confettiCanvas.getContext("2d");
-  const colors = ["#ffffff", "#65e7ff", "#00b7ff"];
-  const particles = Array.from({ length: 42 }, () => ({
+  const colors = ["#ffffff", "#65e7ff", "#35ff87", "#ffd447"];
+  const particles = Array.from({ length: 48 }, () => ({
     x: Math.random(),
     y: Math.random() * -0.7,
     size: 3 + Math.random() * 4,
@@ -553,57 +598,74 @@ function openRewardModal() {
   const isFirstOpen = !rewardUnlocked;
   rewardUnlocked = true;
   rewardModal.hidden = false;
-  spinButton.disabled = false;
-  spinButtonText.textContent = "RESGATAR";
-  setMessage("50 giros gratis liberados.", true);
-  updateAttempts("Recompensa liberada");
+  setSpinButtonState("RESGATAR", false);
+  setMessage("Oferta desbloqueada. Ative seu bonus agora.", true);
+  updateAttempts("Oferta desbloqueada");
+  playPopupSound();
+  playWinSound();
   startTimer();
   startConfetti();
 
   if (isFirstOpen) {
-    trackEvent("RewardShown", { round });
+    trackEvent("RewardShown", {
+      round: spinsUsed,
+      offer: "deposit_20_bonus_200",
+    });
   }
 }
 
-function finishSpin() {
+function finishSpin(spin) {
   stopSpinSoundWithFade();
   isSpinning = false;
+  spinsUsed += 1;
+  updateAttempts(spin.attemptsLabel);
+  setMessage(spin.afterMessage, spin.result === "bonus");
 
-  if (round === 1) {
-    attempts = 1;
-    updateAttempts("Rodada final liberada");
-    playAlmostSound();
-    setMessage("Quase! Voce desbloqueou sua rodada final.");
-    spinButton.disabled = false;
-    spinButtonText.textContent = "GIRAR NOVAMENTE";
+  if (spin.result === "bonus") {
+    openRewardModal();
     return;
   }
 
-  attempts = 0;
-  updateAttempts("Recompensa liberada");
-  playWinSound();
-  openRewardModal();
+  setSpinButtonState(spinsUsed === 2 ? "ULTIMO GIRO" : "GIRAR NOVAMENTE", false);
+  openFeedbackModal(spin);
 }
 
-function getSpinConfig(roundNumber) {
-  if (roundNumber === 1) {
-    return {
-      durationMs: FIRST_SPIN_DURATION,
-      rotationDelta: 1710,
-      buttonText: "GIRANDO",
-      message: "Girando...",
-    };
+function animateWheelTo(targetRotation, durationMs, onFinish) {
+  const startRotation = currentRotation;
+  const startTime = performance.now();
+  let lastBoundary = Math.floor(startRotation / SEGMENT_ANGLE);
+  let lastTickAt = 0;
+
+  function step(now) {
+    const rawProgress = clamp((now - startTime) / durationMs, 0, 1);
+    const easedProgress = easeInOutCubic(rawProgress);
+    const nextRotation = lerp(startRotation, targetRotation, easedProgress);
+    const currentBoundary = Math.floor(nextRotation / SEGMENT_ANGLE);
+
+    setWheelAngle(nextRotation);
+
+    if (currentBoundary > lastBoundary && now - lastTickAt > 28) {
+      playSegmentTick(getSpinEnvelope(rawProgress));
+      lastBoundary = currentBoundary;
+      lastTickAt = now;
+    }
+
+    if (rawProgress < 1) {
+      requestAnimationFrame(step);
+      return;
+    }
+
+    currentRotation = targetRotation;
+    setWheelAngle(currentRotation);
+    onFinish();
   }
 
-  return {
-    durationMs: SECOND_SPIN_DURATION,
-    rotationDelta: 1980,
-    buttonText: "GIRANDO",
-    message: "Girando para revelar sua recompensa...",
-  };
+  requestAnimationFrame(step);
 }
 
 function spinWheel() {
+  unlockAudio();
+
   if (isSpinning) {
     return;
   }
@@ -613,34 +675,46 @@ function spinWheel() {
     return;
   }
 
-  round += 1;
-  const spin = getSpinConfig(round);
+  const spin = SPIN_SEQUENCE[spinsUsed];
+
+  if (!spin) {
+    return;
+  }
+
+  const targetRotation = getTargetRotation(spin.targetSegment, spin.fullTurns);
   isSpinning = true;
-  spinButton.disabled = true;
-  spinButtonText.textContent = spin.buttonText;
+  setSpinButtonState(spin.buttonText, true);
+  setMessage(spin.startMessage);
   playClickSound();
-  startSpinSound(spin.durationMs);
+  startSpinLoopSound(spin.durationMs);
 
-  trackEvent(round === 2 ? "SpinSecondClick" : "SpinFirstClick", { round });
+  trackEvent(spin.event, {
+    round: spinsUsed + 1,
+    remainingBeforeSpin: TOTAL_SPINS - spinsUsed,
+    offer: "deposit_20_bonus_200",
+  });
 
-  currentRotation += spin.rotationDelta;
-  setWheelAngle(currentRotation, spin.durationMs);
-  setMessage(spin.message);
+  animateWheelTo(targetRotation, spin.durationMs, () => finishSpin(spin));
 }
 
+introClose.addEventListener("click", closeIntroModal);
+introStart.addEventListener("click", closeIntroModal);
+feedbackCta.addEventListener("click", closeFeedbackModal);
+
 registerCta.addEventListener("click", () => {
-  trackEvent("RegisterClick", { url: CTA_URL });
+  trackEvent("RegisterClick", { url: CTA_URL, offer: "deposit_20_bonus_200" });
   trackEvent("TelegramClick", { url: CTA_URL, legacy: true });
 });
 
 spinButton.addEventListener("click", spinWheel);
-wheel.addEventListener("transitionend", finishSpin);
+document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
 
 trackEvent("PageView", {
   gtmId: GTM_ID,
   metaPixelId: META_PIXEL_ID,
   tiktokPixelId: TIKTOK_PIXEL_ID,
+  offer: "deposit_20_bonus_200",
 });
 primeAudioAvailability();
-setWheelAngle(0, FIRST_SPIN_DURATION);
+setWheelAngle(0);
 updateAttempts();

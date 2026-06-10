@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#020818">
     <meta
       name="description"
-      content="Roleta promocional Flowbet para liberar uma recompensa de giros gratis."
+      content="Roleta promocional Flowbet para ativar R$200 em saldo bonus com deposito de R$20."
     >
     <title>Flowbet | Roleta Promocional</title>
 
@@ -49,6 +49,7 @@
         alt=""
       >
     </noscript>
+
     <main class="app-shell">
       <section class="presell-shell" aria-labelledby="pageTitle">
         <header class="hero-header">
@@ -59,28 +60,32 @@
             width="220"
             height="62"
           >
-          <p class="eyebrow">ROLETA PROMOCIONAL ESPECIAL</p>
+          <p class="eyebrow">PROMOCAO ESPECIAL FLOWBET</p>
         </header>
 
         <div class="hero-copy">
-          <h1 id="pageTitle">GIRE A ROLETA E<br>LIBERE SEUS GIROS</h1>
-          <p>Voce tem 2 tentativas para ativar a recompensa especial.</p>
+          <h1 id="pageTitle">GIRE A ROLETA E DESBLOQUEIE SUA OFERTA</h1>
+          <p>Deposite <strong>R$20</strong> e ative <strong>R$200</strong> em saldo bonus na Flowbet.</p>
         </div>
 
         <section class="roulette-section" aria-label="Roleta promocional">
+          <div class="offer-strip" aria-live="polite">
+            <span id="attemptsText">3 giros disponiveis</span>
+          </div>
+
           <div class="wheel-frame">
             <div class="wheel-backdrop" aria-hidden="true"></div>
             <div class="wheel-pointer" aria-hidden="true"></div>
             <div class="wheel-halo" aria-hidden="true"></div>
             <div class="wheel" id="wheel">
-              <div class="slice-label slice-1"><span class="slice-label-text">10<br>GIROS</span></div>
-              <div class="slice-label slice-2"><span class="slice-label-text">20<br>GIROS</span></div>
-              <div class="slice-label slice-3"><span class="slice-label-text">QUASE<br>LA</span></div>
-              <div class="slice-label slice-4"><span class="slice-label-text">RODADA<br>EXTRA</span></div>
-              <div class="slice-label slice-5"><span class="slice-label-text">30<br>GIROS</span></div>
-              <div class="slice-label slice-6"><span class="slice-label-text">TENTE<br>DE NOVO</span></div>
-              <div class="slice-label slice-7 is-prize"><span class="slice-label-text">50<br>GIROS</span></div>
-              <div class="slice-label slice-8"><span class="slice-label-text">BONUS<br>FLOW</span></div>
+              <div class="slice-label slice-1 is-prize"><span class="slice-label-text">R$200<br>BONUS</span></div>
+              <div class="slice-label slice-2"><span class="slice-label-text">50<br>GIROS</span></div>
+              <div class="slice-label slice-3"><span class="slice-label-text">RODADA<br>EXTRA</span></div>
+              <div class="slice-label slice-4"><span class="slice-label-text">BONUS<br>FLOW</span></div>
+              <div class="slice-label slice-5"><span class="slice-label-text">CHANCE<br>EXTRA</span></div>
+              <div class="slice-label slice-6"><span class="slice-label-text">ATIVAR<br>OFERTA</span></div>
+              <div class="slice-label slice-7"><span class="slice-label-text">20<br>GIROS</span></div>
+              <div class="slice-label slice-8"><span class="slice-label-text">SUPER<br>BONUS</span></div>
             </div>
 
             <button class="spin-button" id="spinButton" type="button" aria-label="Girar roleta">
@@ -92,24 +97,23 @@
                   height="64"
                 >
               </span>
-              <span class="spin-button-text">GIRAR</span>
+              <span class="spin-button-text">GIRAR ROLETA</span>
             </button>
           </div>
 
-          <p class="attempts" id="attemptsText">Tentativas restantes: 2</p>
           <p class="result-message" id="resultMessage" aria-live="polite">Toque no centro para comecar.</p>
         </section>
 
         <footer class="legal-footer">
           <p>18+ | Jogue com responsabilidade.</p>
-          <p>Promocao sujeita as regras da plataforma.</p>
+          <p>Oferta sujeita as regras da plataforma.</p>
         </footer>
       </section>
     </main>
 
-    <div class="reward-modal" id="rewardModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
-      <canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
-      <div class="modal-panel">
+    <div class="promo-modal promo-modal--intro" id="introModal" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="modal-panel modal-panel--intro">
+        <button class="modal-close" id="introClose" type="button" aria-label="Fechar popup">X</button>
         <img
           class="modal-logo"
           src="https://res.cloudinary.com/dm9mnc97u/image/upload/v1780621580/1777861021_logo_muajlz.png"
@@ -117,20 +121,55 @@
           width="190"
           height="54"
         >
-        <h2 id="modalTitle">PARABENS!</h2>
-        <p class="reward-title">50 GIROS GRATIS LIBERADOS</p>
-        <p class="reward-copy">Cadastre-se e faca um deposito minimo de R$20 para ativar as rodadas gratis extras.</p>
+        <p class="modal-tag">PROMOCAO ESPECIAL FLOWBET</p>
+        <h2 id="introTitle">ATIVE <span class="money money--bonus">R$200</span> EM SALDO BONUS</h2>
+        <p class="modal-copy">Crie sua conta, deposite <span class="money money--deposit">R$20</span> e desbloqueie sua oferta promocional.</p>
+        <p class="spin-badge">Voce tem 3 giros disponiveis na roleta</p>
+
+        <ol class="offer-steps">
+          <li>Crie sua conta nova</li>
+          <li>Faca um deposito de R$20</li>
+          <li>Ative R$200 em saldo bonus</li>
+          <li>Gire a roleta e participe da promocao</li>
+        </ol>
+
+        <button class="cta-button cta-button--primary" id="introStart" type="button">COMECAR AGORA</button>
+        <p class="modal-legal">18+ | Jogue com responsabilidade. Oferta sujeita as regras da plataforma.</p>
+      </div>
+    </div>
+
+    <div class="promo-modal promo-modal--feedback" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle" hidden>
+      <div class="modal-panel modal-panel--feedback">
+        <h2 id="feedbackTitle">QUASE LA!</h2>
+        <p class="modal-copy" id="feedbackText">Voce ainda tem 2 giros disponiveis para tentar desbloquear sua oferta.</p>
+        <button class="cta-button cta-button--primary" id="feedbackCta" type="button">GIRAR NOVAMENTE</button>
+      </div>
+    </div>
+
+    <div class="promo-modal promo-modal--reward" id="rewardModal" role="dialog" aria-modal="true" aria-labelledby="rewardTitle" hidden>
+      <canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
+      <div class="modal-panel modal-panel--reward">
+        <img
+          class="modal-logo"
+          src="https://res.cloudinary.com/dm9mnc97u/image/upload/v1780621580/1777861021_logo_muajlz.png"
+          alt="Flowbet"
+          width="190"
+          height="54"
+        >
+        <h2 id="rewardTitle">OFERTA DESBLOQUEADA!</h2>
+        <p class="reward-title">Deposite <span class="money money--deposit">R$20</span> e ative <span class="money money--bonus">R$200</span> em saldo bonus.</p>
+        <p class="reward-copy">Crie sua conta agora para continuar e liberar a promocao.</p>
 
         <div class="timer-block" aria-live="polite">
           <span>Oferta disponivel por:</span>
           <strong id="offerTimer">04:59</strong>
         </div>
 
-        <a class="cta-button" id="registerCta" href="https://flowbet.bet/register?ref=FNDBPY3M" rel="noopener" target="_blank">
-          CADASTRE-SE PARA RESGATAR
+        <a class="cta-button cta-button--primary cta-button--reward" id="registerCta" href="https://flowbet.bet/register?ref=FNDBPY3M" rel="noopener" target="_blank">
+          ATIVAR MEU BONUS
         </a>
 
-        <p class="modal-legal">18+ | Jogue com responsabilidade. Promocao sujeita as regras da plataforma.</p>
+        <p class="modal-legal">18+ | Jogue com responsabilidade. Oferta sujeita as regras da plataforma.</p>
       </div>
     </div>
 

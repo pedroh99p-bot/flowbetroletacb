@@ -1,6 +1,16 @@
 # Flowbet Roleta Presell
 
-Presell mobile-first e estática para uma experiência gamificada de roleta promocional da Flowbet, pronta para deploy na Vercel.
+Presell mobile-first e estatica para uma experiencia gamificada de roleta promocional da Flowbet, pronta para deploy na Vercel.
+
+## Oferta
+
+Fluxo promocional principal:
+
+- Deposite R$20.
+- Ative R$200 em saldo bonus.
+- Use 3 giros controlados na roleta.
+- Os 2 primeiros giros mostram quase acerto.
+- O 3o giro desbloqueia o bonus e exibe o CTA final.
 
 ## Estrutura
 
@@ -9,11 +19,14 @@ Presell mobile-first e estática para uma experiência gamificada de roleta prom
 /assets/css/styles.css
 /assets/js/main.js
 /assets/audio/click.mp3
+/assets/audio/tick.mp3
 /assets/audio/spin.mp3
+/assets/audio/almost.mp3
 /assets/audio/win.mp3
+/assets/audio/popup.mp3
 ```
 
-Os arquivos de áudio podem ser adicionados depois nos caminhos acima. O JavaScript já está preparado para tentar tocar os sons sem quebrar a página caso os arquivos ainda não existam.
+Os arquivos de audio podem ser adicionados depois nos caminhos acima. O JavaScript tenta usar os `.mp3` em HTTP/HTTPS e cai para sons sinteticos via Web Audio quando eles nao existem.
 
 ## Link de cadastro
 
@@ -27,26 +40,24 @@ window.CONFIG = {
 
 ## Pixels e tags
 
-Os placeholders para GTM, Meta Pixel e TikTok Pixel estão no `<head>` do `index.html`.
+Os placeholders para GTM, Meta Pixel e TikTok Pixel estao no `<head>` do `index.html`.
 
-O placeholder do `noscript` do GTM está logo após a abertura do `<body>`.
+O placeholder do `noscript` do GTM esta logo apos a abertura do `<body>`.
 
-Os IDs também podem ser preenchidos no `CONFIG`:
+Os IDs tambem podem ser preenchidos no `CONFIG`:
 
 ```js
 GTM_ID: "",
 META_PIXEL_ID: "36368843496064161",
 TIKTOK_PIXEL_ID: "",
-USE_AUDIO_FILES: false,
+USE_AUDIO_FILES: true,
 ```
 
-Eventos emitidos pelo JavaScript: `PageView`, `SpinFirstClick`, `SpinSecondClick`, `RewardShown`, `RegisterClick` e `TelegramClick` como compatibilidade legada.
-
-Por padrão, os efeitos sonoros usam Web Audio para evitar erros quando os `.mp3` ainda não existem. Para usar os arquivos reais em `/assets/audio`, adicione `click.mp3`, `spin.mp3` e `win.mp3` e altere `USE_AUDIO_FILES` para `true`.
+Eventos emitidos pelo JavaScript: `PageView`, `IntroOfferClosed`, `SpinFirstClick`, `SpinSecondClick`, `SpinThirdClick`, `RewardShown`, `RegisterClick` e `TelegramClick` como compatibilidade legada.
 
 ## Teste local
 
-Por ser um projeto estático, basta abrir `index.html` no navegador.
+Por ser um projeto estatico, basta abrir `index.html` no navegador.
 
 Opcionalmente, use um servidor local:
 
@@ -56,11 +67,13 @@ npx serve .
 
 ## Deploy na Vercel
 
-1. Importe o repositório na Vercel.
-2. Mantenha o preset como projeto estático.
-3. Não configure comando de build.
-4. Use a raiz do repositório como output.
+1. Importe o repositorio na Vercel.
+2. Mantenha o preset como projeto estatico.
+3. Nao configure comando de build.
+4. Use a raiz do repositorio como output.
 
-## Implementação
+## Implementacao
 
-A página contém roleta com 8 fatias, duas rodadas scriptadas, parada em quase prêmio na primeira tentativa, liberação de 50 giros grátis na segunda, modal final com CTA para cadastro, timer vermelho e efeito leve de confetes sem bibliotecas externas.
+A pagina usa o wallpaper Cloudinary como fundo em tela cheia, popup inicial de oferta, roleta com 8 fatias, 3 giros controlados, mini popups de quase acerto, modal final de bonus, timer de urgencia, CTA final configuravel e confete leve sem bibliotecas externas.
+
+O som da catraca e calculado a partir do angulo atual da roleta durante a animacao. O tick dispara quando o ponteiro cruza a borda de um segmento, deixando a frequencia do som acompanhar a velocidade visual do giro.
