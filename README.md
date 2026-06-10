@@ -6,11 +6,11 @@ Presell mobile-first e estatica para uma experiencia gamificada de roleta promoc
 
 Fluxo promocional principal:
 
-- Deposite R$20.
-- Ative R$200 em saldo bonus.
 - Use 3 giros controlados na roleta.
 - Os 2 primeiros giros mostram quase acerto.
-- O 3o giro desbloqueia o bonus e exibe o CTA final.
+- O 3o giro revela a oferta final.
+- A revelacao final entrega 100% de cashback no primeiro deposito para conta nova.
+- A oferta vale para deposito a partir de R$20, com cashback de ate R$50.
 
 ## Estrutura
 
@@ -74,6 +74,6 @@ npx serve .
 
 ## Implementacao
 
-A pagina usa o wallpaper Cloudinary como fundo em tela cheia, popup inicial de oferta, roleta com 8 fatias, 3 giros controlados, mini popups de quase acerto, modal final de bonus, timer de urgencia, CTA final configuravel e confete leve sem bibliotecas externas.
+A pagina usa o wallpaper Cloudinary como fundo em tela cheia, popup inicial de oferta, roleta com 8 fatias, 3 giros controlados, mini popups de quase acerto, modal final de revelacao, timer de urgencia, CTA final configuravel e confete leve sem bibliotecas externas.
 
 O som da catraca e calculado a partir do angulo atual da roleta durante a animacao. O tick dispara quando o ponteiro cruza a borda de um segmento, deixando a frequencia do som acompanhar a velocidade visual do giro.

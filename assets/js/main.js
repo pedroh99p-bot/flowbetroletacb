@@ -46,20 +46,20 @@ const SPIN_SEQUENCE = [
     startMessage: "Foi por pouco. Preparando o proximo resultado...",
     buttonText: "GIRANDO",
     feedbackTitle: "FOI POR POUCO!",
-    feedbackText: "Ultimo giro disponivel. Continue para desbloquear sua oferta especial.",
+    feedbackText: "Ultimo giro disponivel. Continue para desbloquear sua oferta.",
     feedbackCta: "FAZER ULTIMO GIRO",
     afterMessage: "Foi por pouco! Ultimo giro disponivel.",
     attemptsLabel: "1 giro disponivel",
   },
   {
-    result: "bonus",
+    result: "cashback",
     targetSegment: 7,
     durationMs: 6100,
     fullTurns: 7,
     event: "SpinThirdClick",
     startMessage: "Ultimo giro em andamento...",
     buttonText: "GIRANDO",
-    afterMessage: "Oferta desbloqueada! Ative R$200 em saldo bonus com deposito de R$20.",
+    afterMessage: "Oferta desbloqueada! Resgate seu cashback no primeiro deposito.",
     attemptsLabel: "Oferta desbloqueada",
   },
 ];
@@ -599,7 +599,7 @@ function openRewardModal() {
   rewardUnlocked = true;
   rewardModal.hidden = false;
   setSpinButtonState("RESGATAR", false);
-  setMessage("Oferta desbloqueada. Ative seu bonus agora.", true);
+  setMessage("Oferta desbloqueada. Resgate seu cashback agora.", true);
   updateAttempts("Oferta desbloqueada");
   playPopupSound();
   playWinSound();
@@ -609,7 +609,7 @@ function openRewardModal() {
   if (isFirstOpen) {
     trackEvent("RewardShown", {
       round: spinsUsed,
-      offer: "deposit_20_bonus_200",
+      offer: "first_deposit_cashback",
     });
   }
 }
@@ -619,9 +619,9 @@ function finishSpin(spin) {
   isSpinning = false;
   spinsUsed += 1;
   updateAttempts(spin.attemptsLabel);
-  setMessage(spin.afterMessage, spin.result === "bonus");
+  setMessage(spin.afterMessage, spin.result === "cashback");
 
-  if (spin.result === "bonus") {
+  if (spin.result === "cashback") {
     openRewardModal();
     return;
   }
@@ -691,7 +691,7 @@ function spinWheel() {
   trackEvent(spin.event, {
     round: spinsUsed + 1,
     remainingBeforeSpin: TOTAL_SPINS - spinsUsed,
-    offer: "deposit_20_bonus_200",
+    offer: "first_deposit_cashback",
   });
 
   animateWheelTo(targetRotation, spin.durationMs, () => finishSpin(spin));
@@ -702,7 +702,7 @@ introStart.addEventListener("click", closeIntroModal);
 feedbackCta.addEventListener("click", closeFeedbackModal);
 
 registerCta.addEventListener("click", () => {
-  trackEvent("RegisterClick", { url: CTA_URL, offer: "deposit_20_bonus_200" });
+  trackEvent("RegisterClick", { url: CTA_URL, offer: "first_deposit_cashback" });
   trackEvent("TelegramClick", { url: CTA_URL, legacy: true });
 });
 
@@ -713,7 +713,7 @@ trackEvent("PageView", {
   gtmId: GTM_ID,
   metaPixelId: META_PIXEL_ID,
   tiktokPixelId: TIKTOK_PIXEL_ID,
-  offer: "deposit_20_bonus_200",
+  offer: "first_deposit_cashback",
 });
 primeAudioAvailability();
 setWheelAngle(0);
